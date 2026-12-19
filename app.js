@@ -137,8 +137,14 @@
       return m ? '접수 중 · ' + m[1] + ' 마감' : '접수 중';
     }
     if (s.indexOf('충원 시까지 접수') !== -1) return '충원 시까지';
-    if (s.indexOf('상시 접수') !== -1 || s.indexOf('상시 열람') !== -1 || s.indexOf('Ongoing') !== -1) return '상시 채용';
+    if (s.indexOf('상시 접수') !== -1 || s.indexOf('상시 모집') !== -1 || s.indexOf('상시 열람') !== -1 ||
+        s.indexOf('수시 모집') !== -1 || s.indexOf('Ongoing') !== -1) return '상시 채용';
     return '';
+  }
+
+  /* Notice not confirmed — official page fallback (공식 홈페이지·연락처 참고). */
+  function isUnknownNotice(co) {
+    return co.notice_link_type === 'official_page_fallback';
   }
 
   function buildHay(co) {
@@ -174,12 +180,16 @@
   function buildItems(data, tabDef) {
     var meta = data.meta || {};
     var newIds = new Set(meta.new_atelier_ids || []);
+    var requestedIds = new Set(meta.user_requested_ids || []);
     var companies = tabDef.companies(data) || [];
     return companies.map(function (co) {
       var isNew = tabDef.cohort ? newIds.has(co.id) : false;
+      var isRequested = tabDef.cohort ? requestedIds.has(co.id) : false;
+      var unknown = isUnknownNotice(co);
       var hay = buildHay(co);
-      if (tabDef.cohort) hay += isNew ? ' 신규' : ' 기존';
-      return { co: co, hay: hay, open: !!openLabel(co), isNew: isNew };
+      if (tabDef.cohort) hay += (isNew ? ' 신규' : ' 기존') + (isRequested ? ' 지정' : '');
+      if (unknown) hay += ' 공고 미확인 공식 홈페이지';
+      return { co: co, hay: hay, open: !!openLabel(co), isNew: isNew, isRequested: isRequested, unknown: unknown };
     });
   }
 
@@ -207,15 +217,14 @@
     var groups = [];
     var existing = state.items.filter(function (it) { return !it.isNew; }).length;
     var fresh = state.items.length - existing;
+    var requested = state.items.filter(function (it) { return it.isRequested; }).length;
 
     if (tabDef.extraGroups.indexOf('cohort') !== -1) {
-      groups.push({
-        key: 'cohort', label: '구분',
-        options: [
-          { value: 'existing', label: '기존 ' + existing + '곳' },
-          { value: 'new', label: '신규 ' + fresh + '곳' }
-        ]
-      });
+      var cohortOpts = [];
+      if (requested > 0) cohortOpts.push({ value: 'requested', label: '지정 ' + requested + '곳' });
+      cohortOpts.push({ value: 'existing', label: '기존 ' + existing + '곳' });
+      cohortOpts.push({ value: 'new', label: '신규 ' + fresh + '곳' });
+      groups.push({ key: 'cohort', label: '구분', options: cohortOpts });
     }
     if (tabDef.extraGroups.indexOf('open_state') !== -1) {
       groups.push({
@@ -249,6 +258,13 @@
           if (unknown) opts.push(unknown);
         }
       }
+
+      // Some ateliers have no confirmed notice: portfolio_required / has_pt_or_2nd_step are null → "미확인"
+      if (def.key === 'portfolio_required' || def.key === 'has_pt_or_2nd_step') {
+        var hasNull = state.items.some(function (it) { return it.co[def.key] === null || it.co[def.key] === undefined; });
+        var hasNullOpt = opts.some(function (o) { return o.value === null; });
+        if (hasNull && !hasNullOpt) opts.push({ value: null, label: '미확인' });
+      }
       groups.push({ key: def.key, label: def.label, options: opts });
     });
 
@@ -258,7 +274,11 @@
 
   function matchOption(item, key, token) {
     var co = item.co;
-    if (key === 'cohort') return (item.isNew ? 'new' : 'existing') === token;
+    if (key === 'cohort') {
+      if (token === 'requested') return !!item.isRequested;
+      if (token === 'existing') return !item.isNew;
+      return !!item.isNew;
+    }
     if (key === 'open_state') return (item.open ? 'open' : 'closed') === token;
     if (key === 'max_size_mb') {
       if (token === '제한 없음/미명시') return co.max_size_mb === null || co.max_size_mb === undefined;
@@ -389,11 +409,14 @@
     } else {
       var existing = items.filter(function (it) { return !it.isNew; }).length;
       var fresh = items.length - existing;
+      var requested = items.filter(function (it) { return it.isRequested; }).length;
       var openCnt = items.filter(function (it) { return it.open; }).length;
-      out.push(statBtn('cohort:existing', '기존', existing,
-        !!(state.filters.cohort && state.filters.cohort.size === 1 && state.filters.cohort.has('existing'))));
-      out.push(statBtn('cohort:new', '신규', fresh,
-        !!(state.filters.cohort && state.filters.cohort.size === 1 && state.filters.cohort.has('new'))));
+      var cf = state.filters.cohort;
+      if (requested > 0) {
+        out.push(statBtn('cohort:requested', '지정', requested, !!(cf && cf.size === 1 && cf.has('requested'))));
+      }
+      out.push(statBtn('cohort:existing', '기존', existing, !!(cf && cf.size === 1 && cf.has('existing'))));
+      out.push(statBtn('cohort:new', '신규', fresh, !!(cf && cf.size === 1 && cf.has('new'))));
       out.push(statBtn('open:open', '접수 중·상시', openCnt,
         !!(state.filters.open_state && state.filters.open_state.size === 1 && state.filters.open_state.has('open'))));
     }
@@ -401,7 +424,9 @@
     out.push('<div class="stat stat--readout" aria-live="polite"><span class="stat-num">' + state.filtered.length + '</span><span class="stat-label">현재 필터</span></div>');
     out.push(statBtn('favs', '즐겨찾기', favCount, state.favOnly));
 
-    $('#stats').innerHTML = out.join('');
+    var statsHost = $('#stats');
+    statsHost.style.setProperty('--stat-cols', String(out.length));
+    statsHost.innerHTML = out.join('');
   }
 
   function starSvg() {
@@ -416,7 +441,9 @@
     return t;
   }
 
-  function highlightText(co) {
+  function highlightText(item) {
+    var co = item.co;
+    if (item.unknown) return firstSentence(co.notice_status);
     if (co.portfolio_required_note) return co.portfolio_required_note;
     return firstSentence(co.notes);
   }
@@ -426,6 +453,7 @@
     var tags = [];
     if (state.tabDef.cohort) tags.push({ label: item.isNew ? '신규' : '기존', cls: item.isNew ? 'tag--new' : '' });
     if (co.portfolio_required === false) tags.push({ label: '포트폴리오 미제출', cls: '' });
+    else if (co.portfolio_required === null || co.portfolio_required === undefined) tags.push({ label: '포트폴리오 미확인', cls: '' });
     if (co.blind_eval === true) tags.push({ label: '블라인드', cls: '' });
     else if (co.blind_eval === false) tags.push({ label: '실명', cls: '' });
     if (co.team_work_rule && co.team_work_rule !== '미명시') tags.push({ label: '공동작품 ' + co.team_work_rule, cls: '' });
@@ -441,17 +469,22 @@
     var ol = openLabel(co);
     var hasPages = co.max_pages !== null && co.max_pages !== undefined;
     var hasSize = co.max_size_mb !== null && co.max_size_mb !== undefined;
-    var pagesTxt = hasPages ? (co.max_pages + 'p') : (co.portfolio_required === false ? '미제출' : '미명시');
+    var pagesTxt = hasPages ? (co.max_pages + 'p')
+      : (co.portfolio_required === false ? '미제출'
+        : (co.portfolio_required === null || co.portfolio_required === undefined ? '미확인' : '미명시'));
     var sizeTxt = hasSize ? (co.max_size_mb + 'MB') : '미명시';
-    var hl = highlightText(co);
+    var hl = highlightText(item);
     var tags = cardTags(item).map(function (t) {
       return '<span class="tag ' + t.cls + '">' + esc(t.label) + '</span>';
     }).join('');
-    var showClosed = state.tabDef.cohort && !ol;
+    var showClosed = state.tabDef.cohort && !ol && !item.unknown;
+    var showUnknown = item.unknown;
 
     var badges = '<span class="badge badge-scale">' + esc(co.scale) + '</span>' +
       '<span class="badge">' + esc(co.submit_channel) + '</span>' +
-      (ol ? '<span class="badge badge-open">' + esc(ol) + '</span>' : '');
+      (ol ? '<span class="badge badge-open">' + esc(ol) + '</span>' : '') +
+      (item.isRequested ? '<span class="badge badge-requested">지정</span>' : '') +
+      (showUnknown ? '<span class="badge badge-fallback">공식 홈페이지</span>' : '');
 
     return '<article class="card" data-id="' + esc(co.id) + '" tabindex="0" aria-label="' + esc((co.short_name || co.name) + ' 상세 보기') + '">' +
       '<div class="card-top">' +
@@ -471,7 +504,8 @@
       (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
       '<footer class="card-foot">' +
         (showClosed ? '<span class="badge badge-closed">마감</span>' : '') +
-        '<span class="card-period" title="접수기간: ' + esc(co.notice_period) + '"><span class="k">접수</span>' + esc(co.notice_period) + '</span>' +
+        (showUnknown ? '<span class="badge badge-unknown">공고 미확인</span>' : '') +
+        '<span class="card-period" title="접수기간: ' + esc(co.notice_period) + '"><span class="k">' + (showUnknown ? '기간' : '접수') + '</span>' + esc(co.notice_period) + '</span>' +
         '<span class="card-more">상세 →</span>' +
       '</footer>' +
       '</article>';
@@ -570,7 +604,7 @@
       (meta.basis ? '<p class="footer-p">' + esc(meta.basis) + '</p>' : '') +
       (rules ? '<details class="footer-rules"><summary>데이터 기준 및 규칙 보기</summary><ul>' + rules + '</ul></details>' : '') +
       '<p class="footer-meta">기준일 ' + esc(meta.created_at || '2026-12-19') +
-        ' · 설계사무소 ' + mainCount + '곳 + 유명 아뜰리에 ' + atelierCount + '곳 (총 ' + (mainCount + atelierCount) + '곳)' +
+        ' · 설계사무소 ' + mainCount + '곳 + 아뜰리에 ' + atelierCount + '곳 (총 ' + (mainCount + atelierCount) + '곳)' +
         ' · 각 공고 원문은 상세 모달의 출처 링크 참고</p>';
   }
 
@@ -654,24 +688,37 @@
     checklist.forEach(function (_, i) { if (checked.has(i)) checkedCount++; });
 
     var blindTxt = co.blind_eval === true ? '블라인드' : co.blind_eval === false ? '실명' : '미확인';
-    var ptTxt = co.has_pt_or_2nd_step ? '있음' : '없음';
-    var reqTxt = co.portfolio_required === false ? '미제출(PT·2차 지참)' : '제출';
+    var ptTxt = co.has_pt_or_2nd_step === true ? '있음' : (co.has_pt_or_2nd_step === false ? '없음' : '미확인');
+    var reqTxt = co.portfolio_required === true ? '제출'
+      : (co.portfolio_required === false ? '미제출(PT·2차 지참)' : '미확인');
     var hasSize = co.max_size_mb !== null && co.max_size_mb !== undefined;
     var hasDpi = co.dpi_min !== null && co.dpi_min !== undefined;
+    var isFallback = co.notice_link_type === 'official_page_fallback';
 
     var badges = '<span class="badge badge-scale">' + esc(co.scale) + '</span>' +
       '<span class="badge">' + esc(co.submit_channel) + '</span>' +
       (ol ? '<span class="badge badge-open">' + esc(ol) + '</span>' : '') +
-      (state.tabDef.cohort ? '<span class="badge ' + (item.isNew ? 'badge-new' : '') + '">' + (item.isNew ? '신규 아뜰리에' : '기존 아뜰리에') + '</span>' : '');
+      (state.tabDef.cohort ? '<span class="badge ' + (item.isNew ? 'badge-new' : '') + '">' + (item.isNew ? '신규 아뜰리에' : '기존 아뜰리에') + '</span>' : '') +
+      (item.isRequested ? '<span class="badge badge-requested">지정 아뜰리에</span>' : '') +
+      (isFallback ? '<span class="badge badge-fallback">공식 홈페이지</span> <span class="badge badge-unknown">공고 미확인</span>' : '');
 
-    var actions = '<a class="cta-primary" href="' + esc(co.notice_2026_url) + '" target="_blank" rel="noopener noreferrer">2026년 취업 공고 보기 ↗</a>';
-    if (co.career_home_url) {
+    var actions;
+    if (isFallback) {
+      actions = '<a class="cta-primary" href="' + esc(co.notice_2026_url) + '" target="_blank" rel="noopener noreferrer">공식 홈페이지 보기 ↗</a>';
+    } else {
+      actions = '<a class="cta-primary" href="' + esc(co.notice_2026_url) + '" target="_blank" rel="noopener noreferrer">2026년 취업 공고 보기 ↗</a>';
+    }
+    if (co.career_home_url && co.career_home_url !== co.notice_2026_url) {
       actions += '<a class="btn-outline" href="' + esc(co.career_home_url) + '" target="_blank" rel="noopener noreferrer">공식 채용 페이지 ↗</a>';
     }
     if (co.official_notice_url && co.official_notice_url !== co.notice_2026_url && co.official_notice_url !== co.career_home_url) {
       actions += '<a class="btn-outline" href="' + esc(co.official_notice_url) + '" target="_blank" rel="noopener noreferrer">공식 공고 원문 ↗</a>';
     }
-    if (linkLabel) actions += '<span class="m-linktype">' + esc(linkLabel) + '</span>';
+    if (isFallback) {
+      actions += '<span class="m-linktype m-linktype--warn">공식 홈페이지</span>';
+    } else if (linkLabel) {
+      actions += '<span class="m-linktype">' + esc(linkLabel) + '</span>';
+    }
 
     var specRows = '';
     specRows += row('제출 여부', esc(reqTxt) + (co.portfolio_required_note ? '<span class="sub">' + esc(co.portfolio_required_note) + '</span>' : ''));
@@ -758,7 +805,9 @@
       (co.short_name && co.short_name !== co.name ? '<p class="m-fullname">' + esc(co.short_name) + '</p>' : '') +
       (co.notable_info ? '<p class="m-notable">' + esc(co.notable_info) + '</p>' : '') +
       '<p class="m-notice">' + esc(co.notice_title) + '</p>' +
-      '<p class="m-period">접수 ' + esc(co.notice_period) + (co.notice_year ? ' · ' + esc(co.notice_year) : '') + '</p>' +
+      (isFallback
+        ? '<p class="m-period">' + esc(co.notice_year || '공고 미확인') + '</p>'
+        : '<p class="m-period">접수 ' + esc(co.notice_period) + (co.notice_year ? ' · ' + esc(co.notice_year) : '') + '</p>') +
       '</header>';
 
     return head +

@@ -239,7 +239,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .tab-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tab[aria-selected="true"] .tab-count { color: var(--accent-ink); }
 
-.stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 26px; }
+.stats { display: grid; grid-template-columns: repeat(var(--stat-cols, 6), minmax(0, 1fr)); gap: 10px; margin-bottom: 26px; }
 .stat {
   display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
   padding: 13px 15px 12px; background: var(--bg); border: 1px solid var(--border);
@@ -410,6 +410,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .badge-scale::before { content: ""; width: 5px; height: 5px; background: var(--accent); flex: none; }
 .badge-open { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; letter-spacing: 0.01em; }
 .badge-new { border-color: var(--accent); color: var(--text); }
+.badge-requested { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.badge-fallback { border-color: var(--border-strong); color: var(--text); }
+.badge-unknown { border-color: var(--border-strong); color: var(--muted); }
 .badge-closed { color: var(--muted); border-color: var(--border); }
 
 .fav-btn {
@@ -540,6 +543,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .cta-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .m-actions .btn-outline { min-height: 46px; padding: 12px 15px; font-size: 12.5px; }
 .m-linktype { font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 3px 8px; }
+.m-linktype--warn { border-color: var(--accent); color: var(--text); }
 .m-status { margin: 0; padding: 12px 28px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); line-height: 1.55; }
 
 .m-body { padding: 6px 28px 26px; }
