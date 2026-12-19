@@ -470,6 +470,17 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
   flex-shrink: 0; font-size: 12.5px; font-weight: 500; color: var(--muted);
   font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap;
 }
+.fav-only-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap; flex-shrink: 0; font-size: 12.5px;
+  padding: 0 12px; height: 40px; cursor: pointer;
+}
+.fav-only-btn.is-active {
+  background: var(--accent); border-color: var(--accent); color: #FFFFFF;
+}
+.fav-only-btn.is-active .count-pill {
+  background: rgba(255, 255, 255, 0.22); color: #FFFFFF;
+}
 .badge-hire { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
 html[data-theme="dark"] .badge-hire,
 :root:not([data-theme="light"]) .badge-hire {

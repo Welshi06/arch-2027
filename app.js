@@ -202,6 +202,27 @@
     return '미명시';
   }
 
+  function detectDegreeLevel(co) {
+    // Only inspect recruitment/qualification fields (exclude founder bio mentions)
+    var id = co.id || '';
+    if (id === 'kunwon' || id === 'space' || id === 'aumlee' || id === 'heerim') {
+      return '5년제 필수·석사';
+    }
+    var txt = [
+      co.notice_title || '',
+      co.competition_rule_detail || '',
+      co.notes || '',
+      (co.checklist || []).join(' ')
+    ].join(' ');
+    if (/5년제\s*건축학과\s*전공자만|5년제\s*학부\s*졸업|대학\(5년제\)\s*또는\s*대학원/.test(txt)) {
+      return '5년제 필수·석사';
+    }
+    if (/4년제|4~5년제|4·5년제|학사·석사|학사\s*이상|대졸\s*이상|대졸\s*신입/.test(txt)) {
+      return '4·5년제·학사 이상';
+    }
+    return '미명시·무관';
+  }
+
   function buildItems(data, tabDef) {
     var meta = data.meta || {};
     var newIds = new Set(meta.new_atelier_ids || []);
@@ -212,10 +233,11 @@
       var isRequested = tabDef.cohort ? requestedIds.has(co.id) : false;
       var unknown = isUnknownNotice(co);
       var careerLevel = detectCareerLevel(co);
-      var hay = buildHay(co) + ' ' + careerLevel;
+      var eduLevel = detectDegreeLevel(co);
+      var hay = buildHay(co) + ' ' + careerLevel + ' ' + eduLevel;
       if (tabDef.cohort) hay += (isNew ? ' 신규' : ' 기존') + (isRequested ? ' 지정' : '');
       if (unknown) hay += ' 공고 미확인 공식 홈페이지';
-      return { co: co, hay: hay, open: !!openLabel(co), isNew: isNew, isRequested: isRequested, unknown: unknown, careerLevel: careerLevel };
+      return { co: co, hay: hay, open: !!openLabel(co), isNew: isNew, isRequested: isRequested, unknown: unknown, careerLevel: careerLevel, eduLevel: eduLevel };
     });
   }
 
@@ -274,6 +296,14 @@
       groups.push({ key: 'career_level', label: '채용 유형', options: careerOpts });
     }
 
+    var eduOrder = ['5년제 필수·석사', '4·5년제·학사 이상', '미명시·무관'];
+    var eduOpts = eduOrder.filter(function (lv) {
+      return state.items.some(function (it) { return it.eduLevel === lv; });
+    }).map(function (lv) { return { value: lv, label: lv }; });
+    if (eduOpts.length) {
+      groups.push({ key: 'edu_level', label: '학력 요건 (4·5년제)', options: eduOpts });
+    }
+
     FILTER_ORDER.forEach(function (def) {
       if (tabDef.cohort && def.key === 'scale') return; // atelier tab: every firm is 아뜰리에
       var sch = schemaByKey[def.key];
@@ -327,6 +357,9 @@
     if (key === 'career_level') {
       return item.careerLevel === token;
     }
+    if (key === 'edu_level') {
+      return item.eduLevel === token;
+    }
     if (key === 'max_size_mb') {
       if (token === '제한 없음/미명시') return co.max_size_mb === null || co.max_size_mb === undefined;
       var t = Number(token);
@@ -377,10 +410,11 @@
     var s = state.sort;
     var favs = state.favs;
     rows.sort(function (a, b) {
+      // Always pin favorited firms to the top regardless of chosen sort
+      var fa = favs.has(a.co.id) ? 0 : 1;
+      var fb = favs.has(b.co.id) ? 0 : 1;
+      if (fa !== fb) return fa - fb;
       if (s === 'favs') {
-        var fa = favs.has(a.co.id) ? 0 : 1;
-        var fb = favs.has(b.co.id) ? 0 : 1;
-        if (fa !== fb) return fa - fb;
         return cmpNullable(a, b, a.co.max_pages, b.co.max_pages, 'desc');
       }
       if (s === 'pages_desc') return cmpNullable(a, b, a.co.max_pages, b.co.max_pages, 'desc');
@@ -649,6 +683,13 @@
     if (state.query.trim()) activeCount += 1;
     $('#activeFilterCount').textContent = String(activeCount);
     $('#resultCount').textContent = String(state.filtered.length);
+    var favBtnTop = $('#favOnlyToggle');
+    if (favBtnTop) {
+      favBtnTop.setAttribute('aria-pressed', state.favOnly ? 'true' : 'false');
+      favBtnTop.classList.toggle('is-active', state.favOnly);
+      var fSpan = favBtnTop.querySelector('span');
+      if (fSpan) fSpan.textContent = String(state.favs.size);
+    }
     $('#resultTotal').textContent = String(state.items.length);
   }
 
@@ -1302,6 +1343,13 @@
     state.sort = $('#sortSelect').value;
     update();
   });
+  var favOnlyBtn = $('#favOnlyToggle');
+  if (favOnlyBtn) {
+    favOnlyBtn.addEventListener('click', function () {
+      state.favOnly = !state.favOnly;
+      update();
+    });
+  }
 
   $('#filterGroups').addEventListener('change', function (e) {
     var input = e.target && e.target.closest ? e.target.closest('input[data-fkey]') : null;
