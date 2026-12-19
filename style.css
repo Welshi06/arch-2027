@@ -503,6 +503,12 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 }
 .card-period { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 500; color: var(--text); }
 .card-period .k { color: var(--muted); font-weight: 500; margin-right: 5px; }
+.card-foot-links { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.card-home-link {
+  color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 500;
+  border-bottom: 1px solid transparent; white-space: nowrap;
+}
+.card-home-link:hover { color: var(--accent-ink); border-bottom-color: var(--accent-ink); }
 .card-more { flex: none; color: var(--text); white-space: nowrap; letter-spacing: 0.01em; font-weight: 600; font-size: 12.5px; }
 .card:hover .card-more { color: var(--accent-ink); }
 
@@ -633,6 +639,61 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .m-sources .url { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46%; }
 .m-copy { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); line-height: 1.55; }
 .footer-copy { color: var(--muted); }
+.m-period-bar {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px;
+  margin-top: 12px; padding: 11px 14px;
+  border: 1px solid var(--border-strong); border-left: 3px solid var(--accent);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+}
+.m-period-k { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent-ink); }
+.m-period-v { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.m-period-sub { font-size: 12px; color: var(--muted); }
+
+.stage-flow-wrap {
+  padding: 16px 26px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2, rgba(255, 255, 255, 0.02));
+}
+.stage-flow-label { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+.stage-pt-pill {
+  display: inline-block; padding: 1px 6px; font-size: 10.5px; font-weight: 700;
+  color: #FFFFFF; background: var(--accent); margin-left: 4px;
+}
+.stage-flow {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px;
+}
+.stage-step {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 13px; border: 1px solid var(--border-strong); background: var(--bg);
+  font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35;
+}
+.stage-num { font-size: 11px; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.stage-step + .stage-step::before {
+  content: "→"; position: relative; left: -12px; margin-right: -8px;
+  color: var(--muted); font-size: 12px; font-weight: 600;
+}
+
+.spec-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--border-strong); margin-bottom: 14px;
+}
+.spec-cell {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 12px 13px; border-left: 1px solid var(--border); min-width: 0;
+}
+.spec-cell:first-child { border-left: 0; }
+.spec-k { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; }
+.spec-v { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; word-break: keep-all; }
+.spec-omitted { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .stage-flow-wrap { padding-left: 18px; padding-right: 18px; }
+  .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--border); }
+  .spec-cell:nth-child(4) { border-top: 1px solid var(--border); }
+  .stage-step + .stage-step::before { content: ""; display: none; }
+}
+
 .m-foot { display: flex; justify-content: flex-end; padding-top: 22px; }
 
 /* ============================================================

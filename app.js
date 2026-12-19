@@ -588,7 +588,10 @@
       (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
       '<footer class="card-foot">' +
         '<span class="card-period" title="접수기간: ' + esc(co.notice_period) + '"><span class="k">' + (showUnknown ? '기간' : '접수') + '</span>' + esc(co.notice_period) + '</span>' +
-        '<span class="card-more">상세 →</span>' +
+        '<span class="card-foot-links">' +
+          (co.homepage_url ? '<a class="card-home-link" href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer" title="' + esc((co.short_name || co.name) + ' 공식 홈페이지') + '">홈페이지 ↗</a>' : '') +
+          '<span class="card-more">상세 →</span>' +
+        '</span>' +
       '</footer>' +
       '</article>';
   }
@@ -797,10 +800,13 @@
     } else {
       actions = '<a class="cta-primary" href="' + esc(co.notice_2026_url) + '" target="_blank" rel="noopener noreferrer">2026년 취업 공고 보기 ↗</a>';
     }
-    if (co.career_home_url && co.career_home_url !== co.notice_2026_url) {
+    if (co.homepage_url && co.homepage_url !== co.notice_2026_url) {
+      actions += '<a class="btn-outline" href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer">회사 홈페이지 ↗</a>';
+    }
+    if (co.career_home_url && co.career_home_url !== co.notice_2026_url && co.career_home_url !== co.homepage_url) {
       actions += '<a class="btn-outline" href="' + esc(co.career_home_url) + '" target="_blank" rel="noopener noreferrer">공식 채용 페이지 ↗</a>';
     }
-    if (co.official_notice_url && co.official_notice_url !== co.notice_2026_url && co.official_notice_url !== co.career_home_url) {
+    if (co.official_notice_url && co.official_notice_url !== co.notice_2026_url && co.official_notice_url !== co.career_home_url && co.official_notice_url !== co.homepage_url) {
       actions += '<a class="btn-outline" href="' + esc(co.official_notice_url) + '" target="_blank" rel="noopener noreferrer">공식 공고 원문 ↗</a>';
     }
     if (isFallback) {
@@ -809,19 +815,39 @@
       actions += '<span class="m-linktype">' + esc(linkLabel) + '</span>';
     }
 
+    var pageShort = co.max_pages ? (co.max_pages + 'p') : (co.portfolio_required === false ? '미제출' : (co.page_label && co.page_label.length <= 10 ? co.page_label : '미명시'));
+    var sizeShort = hasSize ? (co.max_size_mb + 'MB') : '미명시';
+    var orientShort = co.orientation || '미명시';
+    var formatShort = co.file_format ? String(co.file_format).split('(')[0].trim() : '미명시';
+    if (formatShort.length > 12) formatShort = formatShort.slice(0, 12);
+
+    var specStrip = '<div class="spec-strip">' +
+      '<div class="spec-cell"><span class="spec-k">페이지</span><span class="spec-v">' + esc(pageShort) + '</span></div>' +
+      '<div class="spec-cell"><span class="spec-k">최대 용량</span><span class="spec-v">' + esc(sizeShort) + '</span></div>' +
+      '<div class="spec-cell"><span class="spec-k">판형</span><span class="spec-v">' + esc(orientShort) + '</span></div>' +
+      '<div class="spec-cell"><span class="spec-k">형식</span><span class="spec-v">' + esc(formatShort) + '</span></div>' +
+      '</div>';
+
     var specRows = '';
-    specRows += row('제출 여부', esc(reqTxt) + (co.portfolio_required_note ? '<span class="sub">' + esc(co.portfolio_required_note) + '</span>' : ''));
-    specRows += row('페이지', esc(co.page_label || '미명시') + (co.page_bucket ? ' <span class="pill">' + esc(co.page_bucket) + '</span>' : ''));
-    specRows += row('최대 용량', hasSize ? esc(co.max_size_mb + 'MB') : '미명시');
-    specRows += row('판형', esc(co.orientation || '미명시') + (co.orientation_note && co.orientation_note !== '공고문 미명시' ? '<span class="sub">' + esc(co.orientation_note) + '</span>' : ''));
-    specRows += row('해상도', hasDpi ? esc(co.dpi_min + 'dpi 이상') : '미명시');
-    specRows += row('파일 형식', esc(co.file_format || '미명시'));
-    specRows += row('표지 규칙', esc(co.cover_rule || '미명시'));
-    specRows += row('파일명 규칙', esc(co.filename_rule || '미명시'));
-    specRows += row('블라인드 평가', esc(blindTxt));
-    specRows += row('공동작품 규칙', esc(co.team_work_rule || '미명시'));
-    specRows += row('2단계·PT 여부', esc(ptTxt));
-    specRows += row('제출 방식', esc(co.submit_channel || '미명시') + (co.submit_method ? '<span class="sub">' + esc(co.submit_method) + '</span>' : ''));
+    var omittedSpecs = [];
+    function addCompactRow(label, val, extraHtml) {
+      var clean = String(val || '').trim();
+      if (!clean || clean === '미명시' || clean === '미확인' || clean === '공고문 미명시') {
+        omittedSpecs.push(label);
+        return;
+      }
+      specRows += row(label, esc(clean) + (extraHtml || ''));
+    }
+    addCompactRow('제출 여부', reqTxt, co.portfolio_required_note ? '<span class="sub">' + esc(co.portfolio_required_note) + '</span>' : '');
+    addCompactRow('제출 방식', co.submit_channel, co.submit_method ? '<span class="sub">' + esc(co.submit_method) + '</span>' : '');
+    addCompactRow('해상도', hasDpi ? (co.dpi_min + 'dpi 이상') : '미명시');
+    addCompactRow('블라인드', blindTxt);
+    addCompactRow('공동작품', co.team_work_rule);
+    addCompactRow('파일명', co.filename_rule);
+    addCompactRow('표지', co.cover_rule);
+    var omittedNote = omittedSpecs.length
+      ? '<p class="spec-omitted">미명시·미확인: ' + esc(omittedSpecs.join(' · ')) + '</p>'
+      : '';
 
     var ptSpec = '';
     if (co.pt_spec) {
@@ -833,9 +859,25 @@
         '</dl></div>';
     }
 
+    var stageItems = co.stages || [];
+    var stageFlowHtml = '';
+    if (stageItems.length) {
+      stageFlowHtml = '<div class="stage-flow-wrap">' +
+        '<p class="stage-flow-label">전형 단계' + (co.has_pt_or_2nd_step === true ? ' · <span class="stage-pt-pill">2차·PT 있음</span>' : '') + '</p>' +
+        '<ol class="stage-flow">' +
+        stageItems.map(function (st, idx) {
+          var num = idx < 9 ? '0' + (idx + 1) : String(idx + 1);
+          return '<li class="stage-step"><span class="stage-num">' + num + '</span><span class="stage-txt">' + esc(st) + '</span></li>';
+        }).join('') +
+        '</ol></div>';
+    }
+
     var sections = '';
-    sections += '<section class="m-section"><h3 class="m-sec-title"><span class="m-sec-no">01</span>포트폴리오 규격</h3>' +
-      '<dl class="spec">' + specRows + '</dl>' + ptSpec + '</section>';
+    sections += '<section class="m-section"><h3 class="m-sec-title"><span class="m-sec-no">01</span>포트폴리오 규격 요약</h3>' +
+      specStrip +
+      (specRows ? '<dl class="spec">' + specRows + '</dl>' : '') +
+      omittedNote +
+      ptSpec + '</section>';
 
     sections += '<section class="m-section"><h3 class="m-sec-title"><span class="m-sec-no">02</span>공모전 관련 규정</h3><dl class="spec">' +
       row('수상 요건', esc(co.competition_eligibility || '미명시')) +
@@ -922,12 +964,14 @@
       (co.notable_info ? '<p class="m-notable">' + esc(co.notable_info) + '</p>' : '') +
       '<p class="m-notice">' + esc(co.notice_title) + '</p>' +
       (isFallback
-        ? '<p class="m-period">' + esc(co.notice_year || '공고 미확인') + '</p>'
-        : '<p class="m-period">접수 ' + esc(co.notice_period) + (co.notice_year ? ' · ' + esc(co.notice_year) : '') + '</p>') +
+        ? '<div class="m-period-bar"><span class="m-period-k">지원 기간</span><span class="m-period-v">' + esc(co.notice_year || '공고 미확인') + '</span></div>'
+        : '<div class="m-period-bar"><span class="m-period-k">지원 기간</span><span class="m-period-v">' + esc(co.notice_period) + '</span>' +
+          (co.notice_year ? '<span class="m-period-sub">' + esc(co.notice_year) + '</span>' : '') + '</div>') +
       '</header>';
 
     return head +
       '<div class="m-actions">' + actions + '</div>' +
+      stageFlowHtml +
       '<p class="m-status">' + esc(co.notice_status || '') + '</p>' +
       '<div class="m-body">' + sections +
         '<div class="m-foot"><button type="button" class="btn-outline" data-close>닫기</button></div>' +
@@ -1074,6 +1118,7 @@
       toggleFav(fav.getAttribute('data-fav'));
       return;
     }
+    if (e.target.closest && e.target.closest('a[href]')) return;
     var card = e.target.closest ? e.target.closest('.card') : null;
     if (card) openModal(card.getAttribute('data-id'));
   });
