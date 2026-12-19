@@ -181,6 +181,20 @@
     return parts.join(' ').toLowerCase();
   }
 
+  function detectCareerLevel(co) {
+    var t = String(co.notice_title || '');
+    if (!t || t.indexOf('미확인') !== -1 || t.indexOf('없음') !== -1) return '미명시';
+    var hasNew = /신입|entry|공개채용|공채/i.test(t);
+    var hasExp = /경력|experienced/i.test(t);
+    var hasIntern = /인턴|intern/i.test(t);
+    if (hasIntern && hasNew) return '신입·인턴';
+    if (hasIntern && !hasNew && !hasExp) return '인턴';
+    if (hasNew && hasExp) return '신입·경력';
+    if (hasExp && !hasNew) return '경력';
+    if (hasNew) return '신입';
+    return '미명시';
+  }
+
   function buildItems(data, tabDef) {
     var meta = data.meta || {};
     var newIds = new Set(meta.new_atelier_ids || []);
@@ -190,10 +204,11 @@
       var isNew = tabDef.cohort ? newIds.has(co.id) : false;
       var isRequested = tabDef.cohort ? requestedIds.has(co.id) : false;
       var unknown = isUnknownNotice(co);
-      var hay = buildHay(co);
+      var careerLevel = detectCareerLevel(co);
+      var hay = buildHay(co) + ' ' + careerLevel;
       if (tabDef.cohort) hay += (isNew ? ' 신규' : ' 기존') + (isRequested ? ' 지정' : '');
       if (unknown) hay += ' 공고 미확인 공식 홈페이지';
-      return { co: co, hay: hay, open: !!openLabel(co), isNew: isNew, isRequested: isRequested, unknown: unknown };
+      return { co: co, hay: hay, open: !!openLabel(co), isNew: isNew, isRequested: isRequested, unknown: unknown, careerLevel: careerLevel };
     });
   }
 
@@ -242,6 +257,14 @@
         key: 'open_state', label: '채용 상태',
         options: openOpts
       });
+    }
+
+    var careerOrder = ['신입', '신입·경력', '신입·인턴', '인턴', '경력', '미명시'];
+    var careerOpts = careerOrder.filter(function (lv) {
+      return state.items.some(function (it) { return it.careerLevel === lv; });
+    }).map(function (lv) { return { value: lv, label: lv }; });
+    if (careerOpts.length) {
+      groups.push({ key: 'career_level', label: '채용 유형', options: careerOpts });
     }
 
     FILTER_ORDER.forEach(function (def) {
@@ -293,6 +316,9 @@
     if (key === 'open_state') {
       var st = item.unknown ? 'unknown' : (item.open ? 'open' : 'closed');
       return st === token;
+    }
+    if (key === 'career_level') {
+      return item.careerLevel === token;
     }
     if (key === 'max_size_mb') {
       if (token === '제한 없음/미명시') return co.max_size_mb === null || co.max_size_mb === undefined;
@@ -368,7 +394,7 @@
      Rendering — sidebar / stats / grid
      ------------------------------------------------------------ */
   function renderSidebar() {
-    var defaultOpen = { status: true, scale: true };
+    var defaultOpen = { open_state: true, career_level: true, scale: true };
     var html = filterGroupsCache.map(function (g) {
       var activeCount = (state.filters[g.key] && state.filters[g.key].size) || 0;
       var isOpen = !!defaultOpen[g.key] || activeCount > 0;
@@ -533,7 +559,12 @@
         ? '<span class="badge badge-open">' + esc(ol) + '</span>'
         : '<span class="badge badge-closed">채용마감</span>');
 
+    var careerCls = item.careerLevel === '경력' ? 'badge-career-exp' : (item.careerLevel === '미명시' ? 'badge-career-muted' : 'badge-career');
+    var careerBadge = item.careerLevel !== '미명시'
+      ? '<span class="badge ' + careerCls + '">' + esc(item.careerLevel) + '</span>'
+      : '';
     var badges = statusBadge +
+      careerBadge +
       '<span class="badge badge-scale">' + esc(co.scale) + '</span>' +
       '<span class="badge">' + esc(co.submit_channel) + '</span>' +
       (item.isRequested ? '<span class="badge badge-requested">지정</span>' : '') +

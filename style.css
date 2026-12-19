@@ -442,6 +442,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
   color: var(--muted); font-size: 10.5px; line-height: 1.5; letter-spacing: 0.02em;
   white-space: nowrap;
 }
+.badge-career { border-color: var(--border-strong); color: var(--text); font-weight: 600; }
+.badge-career-exp { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); font-weight: 600; }
+.badge-career-muted { border-style: dashed; color: var(--muted); }
 .badge-scale { color: var(--text); border-color: var(--border-strong); }
 .badge-scale::before { content: ""; width: 5px; height: 5px; background: var(--accent); flex: none; }
 .badge-open { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; letter-spacing: 0.01em; }
