@@ -572,17 +572,23 @@
     var careerBadge = item.careerLevel !== '미명시'
       ? '<span class="badge ' + careerCls + '">' + esc(item.careerLevel) + '</span>'
       : '';
+    var ex = getExtra(co.id);
+    var hireBadge = ex.hire
+      ? '<span class="badge badge-hire">채용 ' + esc(ex.hire) + '</span>'
+      : '';
     var badges = statusBadge +
       careerBadge +
+      hireBadge +
       (item.isRequested ? '<span class="badge badge-requested">지정</span>' : '') +
       (showUnknown ? '<span class="badge badge-fallback">공식 홈페이지</span>' : '');
 
     var shortP = (function (p) {
       var r = parsePeriodRange(p);
       if (r.kind === 'range') {
+        var yy1 = String(r.y1).slice(-2), yy2 = String(r.y2 || r.y1).slice(-2);
         var mm1 = (r.m1 < 10 ? '0' : '') + r.m1, dd1 = (r.d1 < 10 ? '0' : '') + r.d1;
         var mm2 = (r.m2 < 10 ? '0' : '') + r.m2, dd2 = (r.d2 < 10 ? '0' : '') + r.d2;
-        return r.y1 + '-' + mm1 + '-' + dd1 + (r.m1 !== r.m2 || r.d1 !== r.d2 ? ' ~ ' + mm2 + '-' + dd2 : '');
+        return yy1 + '.' + mm1 + '.' + dd1 + ((r.y1 !== (r.y2 || r.y1) || r.m1 !== r.m2 || r.d1 !== r.d2) ? ' ~ ' + yy2 + '.' + mm2 + '.' + dd2 : '');
       }
       if (r.kind === 'ongoing') return openLabel(co) || '상시 채용';
       return showUnknown ? '미확인' : String(p || '');
@@ -593,24 +599,20 @@
         '<div class="card-badges">' + badges + '</div>' +
         '<button type="button" class="fav-btn" data-fav="' + esc(co.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + esc((co.short_name || co.name) + ' 즐겨찾기') + '" title="즐겨찾기">' + starSvg() + '</button>' +
       '</div>' +
-      '<h3 class="card-title">' + esc(co.short_name || co.name) + '</h3>' +
+      '<div class="card-title-row">' +
+        '<h3 class="card-title">' + esc(co.short_name || co.name) + '</h3>' +
+        (ex.y1 ? '<span class="card-sal">초봉 ' + esc(ex.y1) + '만</span>' : '') +
+      '</div>' +
       '<dl class="card-metrics">' +
         '<div class="card-metric"><dt>페이지</dt><dd class="' + (hasPages ? '' : 'is-text') + '">' + esc(pagesTxt) + '</dd></div>' +
         '<div class="card-metric"><dt>용량</dt><dd class="' + (hasSize ? '' : 'is-text') + '">' + esc(sizeTxt) + '</dd></div>' +
         '<div class="card-metric"><dt>판형</dt><dd class="' + (co.orientation === '미명시' ? 'is-text' : '') + '">' + esc(co.orientation) + '</dd></div>' +
       '</dl>' +
-      (function () {
-        var ex = getExtra(co.id);
-        var bits = [];
-        if (ex.y1) bits.push('<span class="comp-chip comp-sal">초봉 ' + esc(ex.y1) + '만</span>');
-        if (ex.hire) bits.push('<span class="comp-chip comp-hire">채용 ' + esc(ex.hire) + '</span>');
-        return bits.length ? '<div class="card-comp">' + bits.join('') + '</div>' : '';
-      })() +
       '<footer class="card-foot">' +
         '<span class="card-period" title="접수기간: ' + esc(co.notice_period) + '"><span class="k">' + (showUnknown ? '기간' : '접수') + '</span>' + esc(shortP) + '</span>' +
         '<span class="card-foot-links">' +
-          (co.homepage_url ? '<a class="card-home-link" href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer" title="' + esc((co.short_name || co.name) + ' 공식 홈페이지') + '">홈페이지 ↗</a>' : '') +
-          '<span class="card-more">상세 →</span>' +
+          (co.homepage_url ? '<a class="card-home-link" href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer" title="' + esc((co.short_name || co.name) + ' 공식 홈페이지') + '">홈페이지</a>' : '') +
+          '<span class="card-more">상세</span>' +
         '</span>' +
       '</footer>' +
       '</article>';
@@ -1000,7 +1002,7 @@
       actions = '<a class="cta-primary" href="' + esc(co.notice_2026_url) + '" target="_blank" rel="noopener noreferrer">2026년 취업 공고 보기 ↗</a>';
     }
     if (co.homepage_url && co.homepage_url !== co.notice_2026_url) {
-      actions += '<a class="btn-outline" href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer">회사 홈페이지 ↗</a>';
+      actions += '<a class="btn-outline" href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer">회사 홈페이지</a>';
     }
     if (co.career_home_url && co.career_home_url !== co.notice_2026_url && co.career_home_url !== co.homepage_url) {
       actions += '<a class="btn-outline" href="' + esc(co.career_home_url) + '" target="_blank" rel="noopener noreferrer">공식 채용 페이지 ↗</a>';
@@ -1066,7 +1068,8 @@
         '<ol class="stage-flow">' +
         stageItems.map(function (st, idx) {
           var num = idx < 9 ? '0' + (idx + 1) : String(idx + 1);
-          return '<li class="stage-step"><span class="stage-num">' + num + '</span><span class="stage-txt">' + esc(st) + '</span></li>';
+          var arrow = idx > 0 ? '<li class="stage-arrow" aria-hidden="true">→</li>' : '';
+          return arrow + '<li class="stage-step"><span class="stage-num">' + num + '</span><span class="stage-txt">' + esc(st) + '</span></li>';
         }).join('') +
         '</ol></div>';
     }

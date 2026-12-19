@@ -464,7 +464,13 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .fav-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 .fav-btn[aria-pressed="true"] svg path { fill: currentColor; }
 
-.card-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+.card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.card-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; min-width: 0; }
+.card-sal {
+  flex-shrink: 0; font-size: 12.5px; font-weight: 500; color: var(--muted);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap;
+}
+.badge-hire { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
 .card-fullname { margin: -7px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 .card-notable {
   margin: 0; padding-left: 9px; border-left: 2px solid var(--accent);
@@ -483,10 +489,10 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .card-metric:first-child { border-left: 0; padding-left: 0; }
 .card-metric dt { margin: 0; font-size: 10.5px; letter-spacing: 0.1em; color: var(--muted); }
 .card-metric dd {
-  margin: 2px 0 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em;
+  margin: 2px 0 0; font-size: 17px; font-weight: 500; letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.card-metric dd.is-text { font-size: 15px; font-weight: 600; color: var(--muted); }
+.card-metric dd.is-text { font-size: 14px; font-weight: 400; color: var(--muted); }
 .card-highlight {
   margin: 0; padding-left: 10px; border-left: 2px solid var(--border-strong);
   font-size: 12px; line-height: 1.55; color: var(--muted);
@@ -660,17 +666,18 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 }
 .stage-flow {
   list-style: none; margin: 0; padding: 0;
-  display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
 }
 .stage-step {
-  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 8px;
   padding: 9px 13px; border: 1px solid var(--border-strong); background: var(--bg);
   font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35;
 }
 .stage-num { font-size: 11px; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-.stage-step + .stage-step::before {
-  content: "→"; position: relative; left: -12px; margin-right: -8px;
-  color: var(--muted); font-size: 12px; font-weight: 600;
+.stage-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 2px; color: var(--muted); font-size: 13px; font-weight: 500;
+  user-select: none;
 }
 
 .spec-strip {
@@ -691,7 +698,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
   .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spec-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--border); }
   .spec-cell:nth-child(4) { border-top: 1px solid var(--border); }
-  .stage-step + .stage-step::before { content: ""; display: none; }
+  .stage-arrow { display: none; }
 }
 
 .card-comp { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
