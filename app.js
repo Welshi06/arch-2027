@@ -25,8 +25,12 @@
       id: 'main',
       label: '설계사무소',
       data: function () { return window.ARCH_FIRMS_DATA; },
-      companies: function (d) { return d && d.companies; },
-      counters: 'scale',            // 전체 / 채용중·상시 / 채용마감 / 대형 / 중견 / 아뜰리에 / 현재 필터 / 즐겨찾기
+      companies: function (d) {
+        return (d && Array.isArray(d.companies))
+          ? d.companies.filter(function (c) { return c.scale !== '아뜰리에'; })
+          : [];
+      },
+      counters: 'scale',            // 전체 / 채용중·상시 / 채용마감 / 대형 / 중견 / 즐겨찾기
       extraGroups: ['open_state'],
       cohort: false
     },
@@ -246,6 +250,9 @@
       if (!sch) return;
       var opts = normalizeOptions(sch.options, def.key);
 
+      if (def.key === 'scale' && !tabDef.cohort) {
+        opts = opts.filter(function (o) { return o.value !== '아뜰리에'; });
+      }
       if (def.key === 'max_size_mb') {
         // Some ateliers allow 100MB — add thresholds above 50MB when the data has them.
         var extras = [];
@@ -445,7 +452,7 @@
     }
 
     if (state.tabDef.counters === 'scale') {
-      SCALE_ORDER.forEach(function (s) {
+      SCALE_ORDER.filter(function (s) { return s !== '아뜰리에'; }).forEach(function (s) {
         var cnt = items.filter(function (it) { return it.co.scale === s; }).length;
         var act = !!(state.filters.scale && state.filters.scale.size === 1 && state.filters.scale.has(s));
         out.push(statBtn('scale:' + s, s, cnt, act));
@@ -462,7 +469,6 @@
       out.push(statBtn('cohort:new', '신규', fresh, !!(cf && cf.size === 1 && cf.has('new'))));
     }
 
-    out.push('<div class="stat stat--readout" aria-live="polite"><span class="stat-num">' + state.filtered.length + '</span><span class="stat-label">현재 필터</span></div>');
     out.push(statBtn('favs', '즐겨찾기', favCount, state.favOnly));
 
     var statsHost = $('#stats');
@@ -624,6 +630,12 @@
   }
 
   function renderHero() {
+    if (state.tab === 'main') {
+      var big = state.items.filter(function (it) { return it.co.scale === '대형'; }).length;
+      var mid = state.items.filter(function (it) { return it.co.scale === '중견'; }).length;
+      $('#heroSub').textContent = '대형 ' + big + '곳 · 중견 ' + mid + '곳 — 2026년에 진행된 2027년도 신입공채 공고와 최신 공고 기준';
+      return;
+    }
     $('#heroSub').textContent = (state.meta && state.meta.subtitle) ? state.meta.subtitle : '';
   }
 
@@ -640,7 +652,7 @@
     var rules = (meta.data_rules || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
 
     var mainCount = 0, atelierCount = 0;
-    try { mainCount = (window.ARCH_FIRMS_DATA.companies || []).length; } catch (e) {}
+    try { mainCount = TAB_DATASETS.main.companies(window.ARCH_FIRMS_DATA).length; } catch (e) {}
     try { atelierCount = (window.ARCH_ATELIERS_DATA.companies || []).length; } catch (e) {}
 
     $('#footerInner').innerHTML =
