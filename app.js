@@ -361,7 +361,10 @@
      Rendering — sidebar / stats / grid
      ------------------------------------------------------------ */
   function renderSidebar() {
+    var defaultOpen = { status: true, scale: true };
     var html = filterGroupsCache.map(function (g) {
+      var activeCount = (state.filters[g.key] && state.filters[g.key].size) || 0;
+      var isOpen = !!defaultOpen[g.key] || activeCount > 0;
       var opts = g.options.map(function (opt) {
         var t = tok(opt.value);
         var count = state.items.filter(function (it) { return matchOption(it, g.key, t); }).length;
@@ -373,12 +376,28 @@
           '<span class="fcount">' + count + '</span>' +
           '</label>';
       }).join('');
-      return '<section class="fgroup" data-fkey="' + esc(g.key) + '">' +
-        '<h4 class="fgroup-title">' + esc(g.label) + '</h4>' +
+      return '<details class="fgroup" data-fkey="' + esc(g.key) + '"' + (isOpen ? ' open' : '') + '>' +
+        '<summary class="fgroup-summary">' +
+          '<span class="fgroup-title-text">' + esc(g.label) + '</span>' +
+          '<span class="fgroup-active">' + (activeCount > 0 ? activeCount : '') + '</span>' +
+          '<span class="fgroup-chev" aria-hidden="true"></span>' +
+        '</summary>' +
         '<div class="fopts">' + opts + '</div>' +
-        '</section>';
+        '</details>';
     }).join('');
     $('#filterGroups').innerHTML = html;
+    syncToggleAllBtn();
+  }
+
+  function syncToggleAllBtn() {
+    var btn = $('#toggleAllFilters');
+    if (!btn) return;
+    var groups = document.querySelectorAll('#filterGroups details.fgroup');
+    var allOpen = groups.length > 0;
+    for (var i = 0; i < groups.length; i++) {
+      if (!groups[i].open) { allOpen = false; break; }
+    }
+    btn.textContent = allOpen ? '모두 접기' : '모두 펼치기';
   }
 
   function syncFilterInputs() {
@@ -388,6 +407,14 @@
       var key = el.getAttribute('data-fkey');
       var val = el.getAttribute('data-fval');
       el.checked = !!(state.filters[key] && state.filters[key].has(val));
+    }
+    var groups = document.querySelectorAll('#filterGroups details.fgroup');
+    for (var j = 0; j < groups.length; j++) {
+      var g = groups[j];
+      var gkey = g.getAttribute('data-fkey');
+      var cnt = (state.filters[gkey] && state.filters[gkey].size) || 0;
+      var badge = g.querySelector('.fgroup-active');
+      if (badge) badge.textContent = cnt > 0 ? String(cnt) : '';
     }
   }
 
@@ -1043,6 +1070,22 @@
     var el = document.getElementById(id);
     if (el) el.addEventListener('click', resetAll);
   });
+
+  var toggleAllBtn = document.getElementById('toggleAllFilters');
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', function () {
+      var groups = document.querySelectorAll('#filterGroups details.fgroup');
+      var anyClosed = false;
+      for (var i = 0; i < groups.length; i++) {
+        if (!groups[i].open) { anyClosed = true; break; }
+      }
+      for (var j = 0; j < groups.length; j++) {
+        groups[j].open = anyClosed;
+      }
+      syncToggleAllBtn();
+    });
+  }
+  $('#filterGroups').addEventListener('toggle', syncToggleAllBtn, true);
 
   $('#openDrawer').addEventListener('click', openDrawer);
   $('#closeDrawer').addEventListener('click', closeDrawer);

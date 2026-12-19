@@ -18,7 +18,7 @@
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="./style.css?v=check1" />
+<link rel="stylesheet" href="./style.css?v=ui2" />
 <noscript><style>.splash{display:none !important}</style></noscript>
 </head>
 <body>
@@ -80,12 +80,15 @@
 <main id="top">
   <div class="container">
     <section class="hero">
-      <p class="hero-kicker">ARCHIVE — 2027 신입공채</p>
-      <h1 class="hero-title">2027 건축설계사무소 지원 정보</h1>
-      <p class="hero-sub" id="heroSub"></p>
+      <div class="hero-row">
+        <div class="hero-main">
+          <p class="hero-kicker">ARCHIVE — 2027 신입공채</p>
+          <h1 class="hero-title">2027 건축설계사무소 지원 정보</h1>
+          <p class="hero-sub" id="heroSub"></p>
+        </div>
+        <div class="tabbar" id="tabbar" role="tablist" aria-label="데이터 구분"></div>
+      </div>
     </section>
-
-    <div class="tabbar" id="tabbar" role="tablist" aria-label="데이터 구분"></div>
 
     <section class="stats" id="stats" aria-label="요약 카운터"></section>
 
@@ -94,6 +97,7 @@
         <div class="sidebar-head">
           <span class="sidebar-title">FILTER<span>필터</span></span>
           <div class="sidebar-head-actions">
+            <button type="button" class="text-btn" id="toggleAllFilters">모두 펼치기</button>
             <button type="button" class="text-btn" id="resetFiltersTop">전체 초기화</button>
             <button type="button" class="m-close drawer-close" id="closeDrawer" aria-label="필터 닫기">닫기 ✕</button>
           </div>
@@ -146,6 +150,6 @@
 
 <script src="./data/firms.js"></script>
 <script src="./data/ateliers.js"></script>
-<script src="./app.js?v=check1"></script>
+<script src="./app.js?v=ui2"></script>
 </body>
 </html>
