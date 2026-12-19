@@ -26,8 +26,8 @@
       label: '설계사무소',
       data: function () { return window.ARCH_FIRMS_DATA; },
       companies: function (d) { return d && d.companies; },
-      counters: 'scale',            // 전체 / 대형 / 중견 / 아뜰리에 / 현재 필터 / 즐겨찾기
-      extraGroups: [],
+      counters: 'scale',            // 전체 / 채용중·상시 / 채용마감 / 대형 / 중견 / 아뜰리에 / 현재 필터 / 즐겨찾기
+      extraGroups: ['open_state'],
       cohort: false
     },
     atelier: {
@@ -35,8 +35,8 @@
       label: '아뜰리에',
       data: function () { return window.ARCH_ATELIERS_DATA; },
       companies: function (d) { return d && d.companies; },
-      counters: 'cohort',           // 전체 / 기존 / 신규 / 접수 중·상시 / 현재 필터 / 즐겨찾기
-      extraGroups: ['cohort', 'open_state'],
+      counters: 'cohort',           // 전체 / 채용중·상시 / 채용마감 / 미확인 / 지정 / 기존 / 신규 / 현재 필터 / 즐겨찾기
+      extraGroups: ['open_state', 'cohort'],
       cohort: true
     }
   };
@@ -227,12 +227,16 @@
       groups.push({ key: 'cohort', label: '구분', options: cohortOpts });
     }
     if (tabDef.extraGroups.indexOf('open_state') !== -1) {
+      var openOpts = [
+        { value: 'open', label: '채용중·상시' },
+        { value: 'closed', label: '채용마감' }
+      ];
+      if (state.items.some(function (it) { return it.unknown; })) {
+        openOpts.push({ value: 'unknown', label: '미확인' });
+      }
       groups.push({
-        key: 'open_state', label: '접수 상태',
-        options: [
-          { value: 'open', label: '접수 중·상시' },
-          { value: 'closed', label: '마감' }
-        ]
+        key: 'open_state', label: '채용 상태',
+        options: openOpts
       });
     }
 
@@ -279,7 +283,10 @@
       if (token === 'existing') return !item.isNew;
       return !!item.isNew;
     }
-    if (key === 'open_state') return (item.open ? 'open' : 'closed') === token;
+    if (key === 'open_state') {
+      var st = item.unknown ? 'unknown' : (item.open ? 'open' : 'closed');
+      return st === token;
+    }
     if (key === 'max_size_mb') {
       if (token === '제한 없음/미명시') return co.max_size_mb === null || co.max_size_mb === undefined;
       var t = Number(token);
@@ -384,8 +391,8 @@
     }
   }
 
-  function statBtn(action, label, num, active) {
-    return '<button type="button" class="stat' + (active ? ' is-active' : '') + '" data-stat="' + esc(action) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+  function statBtn(action, label, num, active, extraClass) {
+    return '<button type="button" class="stat' + (extraClass ? ' ' + extraClass : '') + (active ? ' is-active' : '') + '" data-stat="' + esc(action) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
       '<span class="stat-num">' + num + '</span>' +
       '<span class="stat-label">' + esc(label) + '</span>' +
       '</button>';
@@ -397,8 +404,18 @@
     var hasAnyFilter = Object.keys(state.filters).some(function (k) { return state.filters[k] && state.filters[k].size; });
     var allActive = !state.favOnly && !state.query.trim() && !hasAnyFilter;
 
+    var openCnt = items.filter(function (it) { return !it.unknown && it.open; }).length;
+    var closedCnt = items.filter(function (it) { return !it.unknown && !it.open; }).length;
+    var unknownCnt = items.filter(function (it) { return it.unknown; }).length;
+    var osf = state.filters.open_state;
+
     var out = [];
     out.push(statBtn('all', '전체', items.length, allActive));
+    out.push(statBtn('open:open', '채용중·상시', openCnt, !!(osf && osf.size === 1 && osf.has('open')), 'stat--open'));
+    out.push(statBtn('open:closed', '채용마감', closedCnt, !!(osf && osf.size === 1 && osf.has('closed')), 'stat--closed'));
+    if (unknownCnt > 0) {
+      out.push(statBtn('open:unknown', '미확인', unknownCnt, !!(osf && osf.size === 1 && osf.has('unknown')), 'stat--unknown'));
+    }
 
     if (state.tabDef.counters === 'scale') {
       SCALE_ORDER.forEach(function (s) {
@@ -410,15 +427,12 @@
       var existing = items.filter(function (it) { return !it.isNew; }).length;
       var fresh = items.length - existing;
       var requested = items.filter(function (it) { return it.isRequested; }).length;
-      var openCnt = items.filter(function (it) { return it.open; }).length;
       var cf = state.filters.cohort;
       if (requested > 0) {
         out.push(statBtn('cohort:requested', '지정', requested, !!(cf && cf.size === 1 && cf.has('requested'))));
       }
       out.push(statBtn('cohort:existing', '기존', existing, !!(cf && cf.size === 1 && cf.has('existing'))));
       out.push(statBtn('cohort:new', '신규', fresh, !!(cf && cf.size === 1 && cf.has('new'))));
-      out.push(statBtn('open:open', '접수 중·상시', openCnt,
-        !!(state.filters.open_state && state.filters.open_state.size === 1 && state.filters.open_state.has('open'))));
     }
 
     out.push('<div class="stat stat--readout" aria-live="polite"><span class="stat-num">' + state.filtered.length + '</span><span class="stat-label">현재 필터</span></div>');
