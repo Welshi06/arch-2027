@@ -574,8 +574,6 @@
       : '';
     var badges = statusBadge +
       careerBadge +
-      '<span class="badge badge-scale">' + esc(co.scale) + '</span>' +
-      '<span class="badge">' + esc(co.submit_channel) + '</span>' +
       (item.isRequested ? '<span class="badge badge-requested">지정</span>' : '') +
       (showUnknown ? '<span class="badge badge-fallback">공식 홈페이지</span>' : '');
 
