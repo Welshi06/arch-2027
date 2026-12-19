@@ -620,6 +620,7 @@
       '<p class="footer-mark">2027 ARCH RECRUITMENT ARCHIVE</p>' +
       (meta.disclaimer ? '<p class="footer-p">' + esc(meta.disclaimer) + '</p>' : '') +
       (meta.basis ? '<p class="footer-p">' + esc(meta.basis) + '</p>' : '') +
+      '<p class="footer-p footer-copy">각 설계사무소·아뜰리에의 상호, 채용 공고 및 모집 요강의 저작권과 권리는 해당 사무소와 원 게시처에 있습니다. 본 사이트는 취업 준비 참고용 비영리 정리 아카이브이며, 최신·정확한 조건은 반드시 원문 공고를 확인하세요. 내용 정정·삭제 요청 시 즉시 반영합니다.</p>' +
       (rules ? '<details class="footer-rules"><summary>데이터 기준 및 규칙 보기</summary><ul>' + rules + '</ul></details>' : '') +
       '<p class="footer-meta">기준일 ' + esc(meta.created_at || '2026-12-19') +
         ' · 설계사무소 ' + mainCount + '곳 + 아뜰리에 ' + atelierCount + '곳 (총 ' + (mainCount + atelierCount) + '곳)' +
@@ -809,7 +810,9 @@
     if (co.homepage_url) {
       src += '<li><a href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer"><span>사무소 홈페이지 ↗</span><span class="url">' + esc(co.homepage_url) + '</span></a></li>';
     }
-    sections += '<section class="m-section"><h3 class="m-sec-title"><span class="m-sec-no">08</span>출처</h3><ul class="m-sources">' + src + '</ul></section>';
+    sections += '<section class="m-section"><h3 class="m-sec-title"><span class="m-sec-no">08</span>출처</h3><ul class="m-sources">' + src + '</ul>' +
+      '<p class="m-copy">© ' + esc(co.name || co.short_name) + ' · 본 항목의 상호 및 채용 공고 내용의 저작권과 권리는 해당 사무소 및 원 게시처에 있습니다.</p>' +
+      '</section>';
 
     var head = '<header class="m-head">' +
       '<div class="m-toprow">' +

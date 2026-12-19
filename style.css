@@ -587,6 +587,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .m-sources a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 12.5px; color: var(--text); text-decoration: none; }
 .m-sources a:hover { color: var(--accent-ink); }
 .m-sources .url { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46%; }
+.m-copy { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); line-height: 1.55; }
+.footer-copy { color: var(--muted); }
 .m-foot { display: flex; justify-content: flex-end; padding-top: 22px; }
 
 /* ============================================================
