@@ -1,7 +1,7 @@
 /* Extra verified compensation (ArchivLab DB: https://archivlab.com/board/salary)
    & headcount data for 2027 ARCH RECRUITMENT ARCHIVE.
    All salaries are pre-tax, unit: 만원 (10,000 KRW), crowd-reported reference values.
-   hire: 채용 공고문·채용포털에 명시된 모집(채용) 인원 표기를 그대로 기록 (예: '00명', '0명', '○명', '2명').
+   hire: 채용 공고문·채용포털에 명시된 모집(채용) 인원 표기를 그대로 기록 (예: '00명', '0명', '0명', '2명').
          공고에 명시되지 않은 경우 null. y1·y1_num·y5·y10·employees 값은 기존 그대로 유지. */
 window.ARCH_EXTRA_DATA = {
   source: {
@@ -11,9 +11,9 @@ window.ARCH_EXTRA_DATA = {
   },
   byId: {
     /* === 설계사무소 (대형 8 · 중견 16) === */
-    samoo:   { employees: 817,  y1: '5,211', y1_num: 5211, y5: null, y10: null, hire: '○명', hire_note: '2027 공채 공고(잡코리아) 기준', src: 'archivlab' },
+    samoo:   { employees: 817,  y1: '5,211', y1_num: 5211, y5: null, y10: null, hire: '0명', hire_note: '2027 공채 공고(잡코리아) 기준', src: 'archivlab' },
     junglim: { employees: 654,  y1: '4,000', y1_num: 4000, y5: '4,720', y10: '5,510', hire: '00명', hire_note: '2027 공채 공고문 기준 · 건축설계', src: 'archivlab' },
-    haeahn:  { employees: 1417, y1: '4,200', y1_num: 4200, y5: '4,980', y10: '6,000', hire: '○명', hire_note: '2027 공채(건축설계) 잡코리아 기준', src: 'archivlab' },
+    haeahn:  { employees: 1417, y1: '4,200', y1_num: 4200, y5: '4,980', y10: '6,000', hire: '0명', hire_note: '2027 공채(건축설계) 잡코리아 기준', src: 'archivlab' },
     heerim:  { employees: 1432, y1: '3,900', y1_num: 3900, y5: '4,550~4,750', y10: '5,950~6,050', hire: null, src: 'archivlab' },
     gansam:  { employees: 658,  y1: '3,900', y1_num: 3900, y5: '4,500~4,700', y10: '5,300~5,600', hire: '00명', hire_note: '2027 공채 공고문 기준 · 건축설계', src: 'archivlab' },
     dagroup: { employees: 547,  y1: '4,200', y1_num: 4200, y5: '4,420', y10: '5,900', hire: '00명', hire_note: '2027 공채 공고문 기준', src: 'archivlab' },
@@ -21,9 +21,9 @@ window.ARCH_EXTRA_DATA = {
     anudg:   { employees: 400,  y1: '4,000', y1_num: 4000, y5: '4,400', y10: '5,480', hire: null, src: 'archivlab' },
     mooyoung:{ employees: 195,  y1: '3,800', y1_num: 3800, y5: '4,400', y10: null, hire: '00명', hire_note: '2027 공채 공고문 기준 · 건축설계', src: 'archivlab' },
     nowarch: { employees: 405,  y1: '4,000', y1_num: 4000, y5: '4,660', y10: '6,200', hire: '00명', hire_note: '2027 공채 공고문 기준 · 건축설계부문', src: 'archivlab' },
-    tomoon:  { employees: 280,  y1: '3,900', y1_num: 3900, y5: '4,290~4,420', y10: '5,530~5,670', hire: 'OO명', hire_note: '2027 공채 공고문 기준 · 건축설계', src: 'archivlab' },
+    tomoon:  { employees: 280,  y1: '3,900', y1_num: 3900, y5: '4,290~4,420', y10: '5,530~5,670', hire: '00명', hire_note: '2027 공채 공고문 기준 · 건축설계', src: 'archivlab' },
     kunwon:  { employees: 239,  y1: '4,300', y1_num: 4300, y5: '5,200', y10: '7,000', hire: '00명', hire_note: '2027 공채 공고 포스터 기준', src: 'archivlab' },
-    changjo: { employees: 294,  y1: '5,000', y1_num: 5000, y5: '5,300~5,500', y10: null, hire: '○명', hire_note: '2027 공채 공고(잡코리아) 기준', src: 'archivlab' },
+    changjo: { employees: 294,  y1: '5,000', y1_num: 5000, y5: '5,300~5,500', y10: null, hire: '0명', hire_note: '2027 공채 공고(잡코리아) 기준', src: 'archivlab' },
     haenglim:{ employees: 930,  y1: '4,000', y1_num: 4000, y5: '4,700', y10: null, hire: '00명', hire_note: '2027 상반기 CM파트 공고 기준', src: 'archivlab' },
     baum:    { employees: 136,  y1: '3,600', y1_num: 3600, y5: '4,056', y10: null, hire: null, src: 'archivlab' },
     space:   { employees: 85,   y1: null,    y1_num: null, y5: null, y10: null, hire: null, src: 'archivlab' },
