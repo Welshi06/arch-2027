@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>2027 건축설계사무소 지원 정보 · ARCH RECRUITMENT ARCHIVE</title>
+<meta name="description" content="2027 건축설계사무소 신입공채 지원 정보 — 설계사무소 30곳과 유명 아뜰리에 21곳의 포트폴리오 규격·공모전·어학·자격증 요건을 검색·필터로 정리한 아카이브." />
+<meta name="theme-color" content="#000000" />
+<script>
+  window.__arch2027Errors = [];
+  window.addEventListener('error', function (e) { window.__arch2027Errors.push(String((e && e.message) || 'error')); });
+  (function () {
+    try {
+      var t = localStorage.getItem('arch2027:theme');
+      if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="./style.css" />
+<noscript><style>.splash{display:none !important}</style></noscript>
+</head>
+<body>
+
+<!-- ============================================================
+     인트로 스플래시 표지 (1.6초 모션 그래픽)
+     ============================================================ -->
+<div class="splash is-play" id="splash" aria-hidden="false">
+  <div class="splash-media" aria-hidden="true">
+    <img src="assets/arch-cover-linear.png" alt="" decoding="async" />
+  </div>
+  <div class="splash-scrim" aria-hidden="true"></div>
+  <svg class="splash-grid" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <g class="g-hair">
+      <line class="l l1" x1="120" y1="0" x2="120" y2="900" pathLength="1" vector-effect="non-scaling-stroke" />
+      <line class="l l2" x1="600" y1="0" x2="600" y2="900" pathLength="1" vector-effect="non-scaling-stroke" />
+      <line class="l l3" x1="1080" y1="0" x2="1080" y2="900" pathLength="1" vector-effect="non-scaling-stroke" />
+      <line class="l l4" x1="0" y1="180" x2="1440" y2="180" pathLength="1" vector-effect="non-scaling-stroke" />
+      <line class="l l5" x1="0" y1="720" x2="1440" y2="720" pathLength="1" vector-effect="non-scaling-stroke" />
+    </g>
+    <g class="g-accent">
+      <line class="l l6" x1="0" y1="720" x2="1440" y2="720" pathLength="1" vector-effect="non-scaling-stroke" />
+      <line class="l l7" x1="120" y1="720" x2="120" y2="900" pathLength="1" vector-effect="non-scaling-stroke" />
+    </g>
+  </svg>
+  <div class="splash-content">
+    <p class="splash-cap"><span class="splash-cap-rule" aria-hidden="true"></span>2027 ARCH RECRUITMENT ARCHIVE</p>
+    <p class="splash-title" role="heading" aria-level="1">2027 건축설계사무소 지원 정보</p>
+    <p class="splash-sub">설계사무소 30 · 유명 아뜰리에 21 (총 45곳) | 포트폴리오 · 공모전 · 어학 · 자격증</p>
+  </div>
+  <div class="splash-progress" aria-hidden="true"><span></span></div>
+  <button type="button" class="splash-skip" id="splashSkip">건너뛰기 →</button>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="2027 건축설계사무소 지원 정보 맨 위로">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-cap">2027 ARCH RECRUITMENT ARCHIVE</span>
+        <span class="brand-title">건축설계사무소 지원 정보</span>
+      </span>
+    </a>
+    <div class="header-actions">
+      <button type="button" class="hbtn" id="replaySplash" title="인트로 표지 다시 보기">표지 보기</button>
+      <button type="button" class="hbtn" id="themeToggle" title="테마 전환" aria-label="테마 전환">라이트 모드</button>
+    </div>
+  </div>
+</header>
+
+<div class="notice-bar" role="note">
+  <div class="container notice-inner">
+    <span class="notice-tag">NOTICE</span>
+    <span class="notice-text">2026년 12월 19일 기준 · 마감된 2026년 공고 참고용</span>
+    <span class="notice-sub">공고 원문 링크에서 최신 공고를 다시 확인하세요.</span>
+  </div>
+</div>
+
+<main id="top">
+  <div class="container">
+    <section class="hero">
+      <p class="hero-kicker">ARCHIVE — 2027 신입공채</p>
+      <h1 class="hero-title">2027 건축설계사무소 지원 정보</h1>
+      <p class="hero-sub" id="heroSub"></p>
+    </section>
+
+    <div class="tabbar" id="tabbar" role="tablist" aria-label="데이터 구분"></div>
+
+    <section class="stats" id="stats" aria-label="요약 카운터"></section>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="필터">
+        <div class="sidebar-head">
+          <span class="sidebar-title">FILTER<span>필터</span></span>
+          <div class="sidebar-head-actions">
+            <button type="button" class="text-btn" id="resetFiltersTop">전체 초기화</button>
+            <button type="button" class="m-close drawer-close" id="closeDrawer" aria-label="필터 닫기">닫기 ✕</button>
+          </div>
+        </div>
+        <div class="filter-groups" id="filterGroups"></div>
+        <div class="sidebar-foot">
+          <button type="button" class="btn-outline block" id="resetFiltersBottom">전체 초기화</button>
+        </div>
+      </aside>
+
+      <section class="content" aria-label="검색 결과">
+        <div class="toolbar">
+          <div class="search-wrap" id="searchWrap">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="1.6"/></svg>
+            <input type="search" id="searchInput" class="search-input" placeholder="사무소명 · 공고명 · 조건 검색" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="검색" />
+            <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기" hidden>✕</button>
+            <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+          </div>
+          <button type="button" class="btn-outline filter-toggle" id="openDrawer" aria-controls="sidebar">필터 <span class="count-pill" id="activeFilterCount">0</span></button>
+          <div class="select-wrap">
+            <select id="sortSelect" class="sort-select" aria-label="정렬 기준"></select>
+          </div>
+        </div>
+
+        <div class="result-row">
+          <p class="result-text" aria-live="polite">결과 <strong id="resultCount">0</strong><span class="result-total"> / <span id="resultTotal">0</span>곳</span></p>
+        </div>
+
+        <div class="grid" id="grid"></div>
+
+        <div class="empty" id="emptyState" hidden>
+          <p class="empty-title">조건에 맞는 사무소가 없습니다.</p>
+          <p class="empty-sub">검색어나 필터를 조정해 보세요.</p>
+          <button type="button" class="btn-outline" id="emptyReset">전체 초기화</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner" id="footerInner"></div>
+</footer>
+
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+</div>
+
+<script src="./data/firms.js"></script>
+<script src="./data/ateliers.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
