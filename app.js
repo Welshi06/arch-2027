@@ -494,9 +494,15 @@
     var showClosed = state.tabDef.cohort && !ol && !item.unknown;
     var showUnknown = item.unknown;
 
-    var badges = '<span class="badge badge-scale">' + esc(co.scale) + '</span>' +
+    var statusBadge = item.unknown
+      ? '<span class="badge badge-unknown">미확인</span>'
+      : (ol
+        ? '<span class="badge badge-open">' + esc(ol) + '</span>'
+        : '<span class="badge badge-closed">채용마감</span>');
+
+    var badges = statusBadge +
+      '<span class="badge badge-scale">' + esc(co.scale) + '</span>' +
       '<span class="badge">' + esc(co.submit_channel) + '</span>' +
-      (ol ? '<span class="badge badge-open">' + esc(ol) + '</span>' : '') +
       (item.isRequested ? '<span class="badge badge-requested">지정</span>' : '') +
       (showUnknown ? '<span class="badge badge-fallback">공식 홈페이지</span>' : '');
 
@@ -517,8 +523,6 @@
       (hl ? '<p class="card-highlight" title="' + esc(hl) + '">' + esc(hl) + '</p>' : '') +
       (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
       '<footer class="card-foot">' +
-        (showClosed ? '<span class="badge badge-closed">마감</span>' : '') +
-        (showUnknown ? '<span class="badge badge-unknown">공고 미확인</span>' : '') +
         '<span class="card-period" title="접수기간: ' + esc(co.notice_period) + '"><span class="k">' + (showUnknown ? '기간' : '접수') + '</span>' + esc(co.notice_period) + '</span>' +
         '<span class="card-more">상세 →</span>' +
       '</footer>' +
