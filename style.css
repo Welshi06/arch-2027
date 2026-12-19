@@ -548,9 +548,10 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 400;
   display: flex; align-items: center; justify-content: center;
-  padding: 4vh 20px; background: var(--overlay); overflow: hidden;
+  padding: 4vh 20px; background: var(--overlay); overflow: hidden; overflow: clip;
 }
 .modal-panel {
+  position: relative;
   width: min(920px, 100%); margin: 0 auto;
   background: var(--card); border: 1px solid var(--border-strong);
   max-height: calc(100vh - 8vh); overflow-y: auto;
@@ -618,8 +619,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .m-stages li::marker { color: var(--accent-ink); font-size: 11px; }
 
 .checklist { border-top: 1px solid var(--border); }
-.check-row { display: flex; align-items: flex-start; gap: 11px; padding: 13px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
-.check-row input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.check-row { position: relative; display: flex; align-items: flex-start; gap: 11px; padding: 13px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.check-row input { position: absolute; top: 14px; left: 4px; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .check-box { flex: none; width: 16px; height: 16px; margin-top: 3px; border: 1px solid var(--border-strong); display: grid; place-items: center; }
 .check-box::after { content: ""; width: 8px; height: 8px; background: transparent; }
 .check-row input:checked + .check-box { border-color: var(--accent); background: var(--accent); }
