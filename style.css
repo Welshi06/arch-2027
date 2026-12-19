@@ -712,6 +712,10 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .comp-cell:first-child { border-left: 0; }
 .comp-k { font-size: 10px; color: var(--muted); }
 .comp-v { font-size: 13.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.comp-cell.is-hire { background: var(--accent-soft); }
+.comp-cell.is-hire .comp-k { color: var(--accent-ink); font-weight: 700; }
+.comp-cell.is-hire .comp-v { color: var(--accent-ink); }
+.comp-sub { font-size: 10px; line-height: 1.35; color: var(--muted); }
 .comp-note { margin: 7px 0 0; font-size: 11px; color: var(--muted); }
 
 /* Timeline Gantt View */

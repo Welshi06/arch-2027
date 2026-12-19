@@ -605,7 +605,6 @@
         var ex = getExtra(co.id);
         var bits = [];
         if (ex.y1) bits.push('<span class="comp-chip comp-sal">초봉 ' + esc(ex.y1) + '만</span>');
-        if (ex.employees) bits.push('<span class="comp-chip">' + esc(ex.employees.toLocaleString('ko-KR')) + '명</span>');
         if (ex.hire) bits.push('<span class="comp-chip comp-hire">채용 ' + esc(ex.hire) + '</span>');
         return bits.length ? '<div class="card-comp">' + bits.join('') + '</div>' : '';
       })() +
@@ -1177,15 +1176,15 @@
     if (ex.y1 || ex.employees || ex.hire) {
       compHtml = '<div class="comp-strip-wrap">' +
         '<div class="comp-strip-head">' +
-          '<span class="comp-strip-title">연봉 · 규모 · 채용 인원</span>' +
+          '<span class="comp-strip-title">연봉 · 채용 인원 · 규모</span>' +
           (exSrc.url ? '<a class="comp-src-link" href="' + esc(exSrc.url) + '" target="_blank" rel="noopener noreferrer">ArchivLab 연봉 DB ↗</a>' : '') +
         '</div>' +
         '<div class="comp-strip">' +
           '<div class="comp-cell"><span class="comp-k">1년차 (세전)</span><span class="comp-v">' + esc(ex.y1 ? ex.y1 + '만' : '미공개') + '</span></div>' +
           '<div class="comp-cell"><span class="comp-k">5년차</span><span class="comp-v">' + esc(ex.y5 ? ex.y5 + '만' : '미공개') + '</span></div>' +
           '<div class="comp-cell"><span class="comp-k">10년차</span><span class="comp-v">' + esc(ex.y10 ? ex.y10 + '만' : '미공개') + '</span></div>' +
-          '<div class="comp-cell"><span class="comp-k">재직 인원</span><span class="comp-v">' + esc(ex.employees ? ex.employees.toLocaleString('ko-KR') + '명' : '미확인') + '</span></div>' +
-          '<div class="comp-cell"><span class="comp-k">채용 인원</span><span class="comp-v">' + esc(ex.hire || '미공개') + '</span></div>' +
+          '<div class="comp-cell is-hire"><span class="comp-k">채용 인원</span><span class="comp-v">' + esc(ex.hire || '미공개') + '</span>' + (ex.hire_note ? '<span class="comp-sub">' + esc(ex.hire_note) + '</span>' : '') + '</div>' +
+          '<div class="comp-cell"><span class="comp-k">재직 인원 (참고)</span><span class="comp-v">' + esc(ex.employees ? ex.employees.toLocaleString('ko-KR') + '명' : '미확인') + '</span></div>' +
         '</div>' +
         '<p class="comp-note">' + esc(ex.note ? ex.note + ' · ' : '') + '현직자 제보 기반 참고값이며 실제 수령액과 다를 수 있습니다.</p>' +
       '</div>';
