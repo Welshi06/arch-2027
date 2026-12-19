@@ -801,14 +801,11 @@
 
     var rowsHtml = dated.map(function (d) {
       var co = d.it.co;
-      var ex = getExtra(co.id);
       var lbl = (d.r.m1) + '/' + (d.r.d1) + (d.r.m1 !== d.r.m2 || d.r.d1 !== d.r.d2 ? '~' + d.r.m2 + '/' + d.r.d2 : '');
       var barCls = d.it.open ? 'tl-bar is-open' : 'tl-bar';
-      var subMeta = (ex.y1 ? ('초봉 ' + ex.y1 + '만') : (co.scale || ''));
       return '<div class="tl-row" role="button" tabindex="0" data-tl-id="' + esc(co.id) + '" data-tl-tab="' + esc(d.it.srcTab) + '">' +
         '<div class="tl-name">' +
           '<span class="tl-firm">' + esc(co.short_name || co.name) + '</span>' +
-          '<span class="tl-meta">' + esc(subMeta) + '</span>' +
         '</div>' +
         '<div class="tl-track">' +
           '<div class="' + barCls + '" style="left:' + d.left.toFixed(2) + '%;width:' + d.width.toFixed(2) + '%" title="' + esc(co.notice_period) + '">' +
