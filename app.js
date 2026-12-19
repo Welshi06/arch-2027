@@ -579,15 +579,23 @@
       (item.isRequested ? '<span class="badge badge-requested">지정</span>' : '') +
       (showUnknown ? '<span class="badge badge-fallback">공식 홈페이지</span>' : '');
 
+    var shortP = (function (p) {
+      var r = parsePeriodRange(p);
+      if (r.kind === 'range') {
+        var mm1 = (r.m1 < 10 ? '0' : '') + r.m1, dd1 = (r.d1 < 10 ? '0' : '') + r.d1;
+        var mm2 = (r.m2 < 10 ? '0' : '') + r.m2, dd2 = (r.d2 < 10 ? '0' : '') + r.d2;
+        return r.y1 + '-' + mm1 + '-' + dd1 + (r.m1 !== r.m2 || r.d1 !== r.d2 ? ' ~ ' + mm2 + '-' + dd2 : '');
+      }
+      if (r.kind === 'ongoing') return openLabel(co) || '상시 채용';
+      return showUnknown ? '미확인' : String(p || '');
+    })(co.notice_period);
+
     return '<article class="card" data-id="' + esc(co.id) + '" tabindex="0" aria-label="' + esc((co.short_name || co.name) + ' 상세 보기') + '">' +
       '<div class="card-top">' +
         '<div class="card-badges">' + badges + '</div>' +
         '<button type="button" class="fav-btn" data-fav="' + esc(co.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + esc((co.short_name || co.name) + ' 즐겨찾기') + '" title="즐겨찾기">' + starSvg() + '</button>' +
       '</div>' +
       '<h3 class="card-title">' + esc(co.short_name || co.name) + '</h3>' +
-      (co.name && co.name !== co.short_name ? '<p class="card-fullname">' + esc(co.name) + '</p>' : '') +
-      (co.notable_info ? '<p class="card-notable" title="' + esc(co.notable_info) + '">' + esc(co.notable_info) + '</p>' : '') +
-      '<p class="card-notice" title="' + esc(co.notice_title) + '">' + esc(co.notice_title) + '</p>' +
       '<dl class="card-metrics">' +
         '<div class="card-metric"><dt>페이지</dt><dd class="' + (hasPages ? '' : 'is-text') + '">' + esc(pagesTxt) + '</dd></div>' +
         '<div class="card-metric"><dt>용량</dt><dd class="' + (hasSize ? '' : 'is-text') + '">' + esc(sizeTxt) + '</dd></div>' +
@@ -601,10 +609,8 @@
         if (ex.hire) bits.push('<span class="comp-chip comp-hire">채용 ' + esc(ex.hire) + '</span>');
         return bits.length ? '<div class="card-comp">' + bits.join('') + '</div>' : '';
       })() +
-      (hl ? '<p class="card-highlight" title="' + esc(hl) + '">' + esc(hl) + '</p>' : '') +
-      (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
       '<footer class="card-foot">' +
-        '<span class="card-period" title="접수기간: ' + esc(co.notice_period) + '"><span class="k">' + (showUnknown ? '기간' : '접수') + '</span>' + esc(co.notice_period) + '</span>' +
+        '<span class="card-period" title="접수기간: ' + esc(co.notice_period) + '"><span class="k">' + (showUnknown ? '기간' : '접수') + '</span>' + esc(shortP) + '</span>' +
         '<span class="card-foot-links">' +
           (co.homepage_url ? '<a class="card-home-link" href="' + esc(co.homepage_url) + '" target="_blank" rel="noopener noreferrer" title="' + esc((co.short_name || co.name) + ' 공식 홈페이지') + '">홈페이지 ↗</a>' : '') +
           '<span class="card-more">상세 →</span>' +
