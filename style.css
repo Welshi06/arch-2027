@@ -572,15 +572,25 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .m-stages li::marker { color: var(--accent-ink); font-size: 11px; }
 
 .checklist { border-top: 1px solid var(--border); }
-.check-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; line-height: 1.55; }
+.check-row { display: flex; align-items: flex-start; gap: 11px; padding: 13px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .check-row input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.check-box { flex: none; width: 16px; height: 16px; margin-top: 2px; border: 1px solid var(--border-strong); display: grid; place-items: center; }
+.check-box { flex: none; width: 16px; height: 16px; margin-top: 3px; border: 1px solid var(--border-strong); display: grid; place-items: center; }
 .check-box::after { content: ""; width: 8px; height: 8px; background: transparent; }
 .check-row input:checked + .check-box { border-color: var(--accent); background: var(--accent); }
 .check-row input:checked + .check-box::after { background: #FFFFFF; }
 .check-row input:focus-visible + .check-box { outline: 1px solid var(--accent-hover); outline-offset: 2px; }
-.check-row input:checked ~ .check-text { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.check-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.check-main { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.48; }
+.check-sub { font-size: 12.2px; color: var(--muted); line-height: 1.5; }
+.check-paren { font-size: 12px; font-weight: 400; color: var(--muted); }
+.check-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.check-chip { font-size: 11.5px; color: var(--text); background: var(--surface-2, rgba(255,255,255,0.06)); border: 1px solid var(--border); padding: 2px 7px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.check-row input:checked ~ .check-text .check-main { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.check-row input:checked ~ .check-text .check-sub,
+.check-row input:checked ~ .check-text .check-paren,
+.check-row input:checked ~ .check-text .check-chip { opacity: 0.52; }
 .check-count { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.spec dd { word-break: keep-all; overflow-wrap: anywhere; }
 
 .m-sources { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .m-sources li { border-bottom: 1px solid var(--border); }

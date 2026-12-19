@@ -789,10 +789,35 @@
     sections += '<section class="m-section"><h3 class="m-sec-title"><span class="m-sec-no">05</span>필수 서류</h3>' +
       (docs ? '<ul class="m-list">' + docs + '</ul>' : '<p class="m-sec-note">미명시</p>') + '</section>';
 
+    function formatChecklistItem(raw) {
+      var s = String(raw || '').trim();
+      var colonIdx = s.indexOf(': ');
+      if (colonIdx > 0 && colonIdx <= 22) {
+        var title = s.slice(0, colonIdx).trim();
+        var rest = s.slice(colonIdx + 2).trim();
+        var dots = rest.split('·').map(function (p) { return p.trim(); }).filter(Boolean);
+        if (dots.length >= 2) {
+          return '<span class="check-main">' + esc(title) + '</span>' +
+            '<span class="check-chips">' + dots.map(function (d) { return '<span class="check-chip">' + esc(d) + '</span>'; }).join('') + '</span>';
+        }
+        return '<span class="check-main">' + esc(title) + '</span>' +
+          '<span class="check-sub">' + esc(rest) + '</span>';
+      }
+      var commaIdx = s.indexOf(', ');
+      if (commaIdx > 6 && commaIdx < s.length - 4) {
+        var head = s.slice(0, commaIdx).trim();
+        var tail = s.slice(commaIdx + 2).trim();
+        return '<span class="check-main">' + esc(head) + '</span>' +
+          '<span class="check-sub">' + esc(tail) + '</span>';
+      }
+      var html = esc(s).replace(/\(([^)]+)\)/g, '<span class="check-paren">($1)</span>');
+      return '<span class="check-main">' + html + '</span>';
+    }
+
     var checkRows = checklist.map(function (c, i) {
       return '<label class="check-row"><input type="checkbox" data-check="' + i + '"' + (checked.has(i) ? ' checked' : '') + ' />' +
         '<span class="check-box" aria-hidden="true"></span>' +
-        '<span class="check-text">' + esc(c) + '</span></label>';
+        '<span class="check-text">' + formatChecklistItem(c) + '</span></label>';
     }).join('');
     sections += '<section class="m-section"><h3 class="m-sec-title"><span class="m-sec-no">06</span>체크리스트 <span class="check-count" id="modalCheckCount">' + checkedCount + ' / ' + checklist.length + '</span></h3>' +
       '<p class="m-sec-note">체크한 항목은 이 브라우저에 저장됩니다.</p>' +
