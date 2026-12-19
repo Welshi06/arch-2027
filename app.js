@@ -64,11 +64,18 @@
   var SORT_OPTIONS = [
     { key: 'pages_desc', label: '페이지 많은 순' },
     { key: 'pages_asc', label: '페이지 적은 순' },
+    { key: 'salary_desc', label: '초봉 높은 순' },
+    { key: 'emp_desc', label: '직원 수 많은 순' },
     { key: 'size_strict', label: '용량 엄격순' },
-    { key: 'scale', label: '규모순(대형→중견→아뜰리에)' },
+    { key: 'scale', label: '규모순' },
     { key: 'name', label: '이름순' },
     { key: 'favs', label: '즐겨찾기 우선' }
   ];
+
+  function getExtra(id) {
+    var ex = window.ARCH_EXTRA_DATA && window.ARCH_EXTRA_DATA.byId;
+    return (ex && ex[id]) ? ex[id] : {};
+  }
 
   var SCALE_ORDER = ['대형', '중견', '아뜰리에'];
 
@@ -378,6 +385,8 @@
       }
       if (s === 'pages_desc') return cmpNullable(a, b, a.co.max_pages, b.co.max_pages, 'desc');
       if (s === 'pages_asc') return cmpNullable(a, b, a.co.max_pages, b.co.max_pages, 'asc');
+      if (s === 'salary_desc') return cmpNullable(a, b, getExtra(a.co.id).y1_num, getExtra(b.co.id).y1_num, 'desc');
+      if (s === 'emp_desc') return cmpNullable(a, b, getExtra(a.co.id).employees, getExtra(b.co.id).employees, 'desc');
       if (s === 'size_strict') return cmpNullable(a, b, a.co.max_size_mb, b.co.max_size_mb, 'asc');
       if (s === 'scale') {
         var sa = SCALE_ORDER.indexOf(a.co.scale); if (sa < 0) sa = 99;
@@ -584,6 +593,14 @@
         '<div class="card-metric"><dt>용량</dt><dd class="' + (hasSize ? '' : 'is-text') + '">' + esc(sizeTxt) + '</dd></div>' +
         '<div class="card-metric"><dt>판형</dt><dd class="' + (co.orientation === '미명시' ? 'is-text' : '') + '">' + esc(co.orientation) + '</dd></div>' +
       '</dl>' +
+      (function () {
+        var ex = getExtra(co.id);
+        var bits = [];
+        if (ex.y1) bits.push('<span class="comp-chip comp-sal">초봉 ' + esc(ex.y1) + '만</span>');
+        if (ex.employees) bits.push('<span class="comp-chip">' + esc(ex.employees.toLocaleString('ko-KR')) + '명</span>');
+        if (ex.hire) bits.push('<span class="comp-chip comp-hire">채용 ' + esc(ex.hire) + '</span>');
+        return bits.length ? '<div class="card-comp">' + bits.join('') + '</div>' : '';
+      })() +
       (hl ? '<p class="card-highlight" title="' + esc(hl) + '">' + esc(hl) + '</p>' : '') +
       (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
       '<footer class="card-foot">' +
@@ -660,10 +677,173 @@
       var sel = t.id === state.tab;
       return '<button type="button" class="tab" role="tab" data-tab="' + esc(t.id) + '" aria-selected="' + (sel ? 'true' : 'false') + '">' +
         esc(t.def.label) + ' <span class="tab-count">' + n + '</span></button>';
+    }).join('') +
+      '<button type="button" class="tab" role="tab" data-tab="timeline" aria-selected="' + (state.tab === 'timeline' ? 'true' : 'false') + '">' +
+        '일정 <span class="tab-count">' + allTimelineItems().length + '</span></button>';
+  }
+
+  var tlFilter = 'all';
+
+  function allTimelineItems() {
+    var out = [];
+    var seen = {};
+    ['main', 'atelier'].forEach(function (tid) {
+      var def = TAB_DATASETS[tid];
+      var d = null;
+      try { d = def.data(); } catch (e) { d = null; }
+      if (!d) return;
+      buildItems(d, def).forEach(function (it) {
+        if (seen[it.co.id]) return;
+        seen[it.co.id] = true;
+        it.srcTab = tid;
+        out.push(it);
+      });
+    });
+    return out;
+  }
+
+  function parsePeriodRange(period) {
+    var s = String(period || '');
+    if (!s || s.indexOf('미확인') !== -1) return { kind: 'unknown' };
+    if (s.indexOf('상시') !== -1 || s.indexOf('충원') !== -1) {
+      var ms = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      return { kind: 'ongoing', startLabel: ms ? (ms[2] + '/' + ms[3]) : null };
+    }
+    var mFull = s.match(/(\d{4})-(\d{2})-(\d{2})[^~]*~\s*(\d{4})-(\d{2})-(\d{2})/);
+    if (mFull) {
+      return {
+        kind: 'range',
+        y1: +mFull[1], m1: +mFull[2], d1: +mFull[3],
+        y2: +mFull[4], m2: +mFull[5], d2: +mFull[6]
+      };
+    }
+    var mShort = s.match(/(\d{4})-(\d{2})-(\d{2})[^~]*~\s*(\d{2})-(\d{2})/);
+    if (mShort) {
+      return {
+        kind: 'range',
+        y1: +mShort[1], m1: +mShort[2], d1: +mShort[3],
+        y2: +mShort[1], m2: +mShort[4], d2: +mShort[5]
+      };
+    }
+    var mOne = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (mOne) {
+      return {
+        kind: 'range',
+        y1: +mOne[1], m1: +mOne[2], d1: +mOne[3],
+        y2: +mOne[1], m2: +mOne[2], d2: +mOne[3]
+      };
+    }
+    return { kind: 'unknown' };
+  }
+
+  function renderTimeline() {
+    var host = $('#timelineView');
+    if (!host) return;
+    var all = allTimelineItems();
+    var filtered = all.filter(function (it) {
+      if (tlFilter === 'main') return it.srcTab === 'main';
+      if (tlFilter === 'atelier') return it.srcTab === 'atelier';
+      if (tlFilter === 'open') return !it.unknown && it.open;
+      return true;
+    });
+
+    var MIN_M = 2, MAX_M = 12; // 2월 ~ 12월
+    var TOTAL_DAYS = (MAX_M - MIN_M + 1) * 30.4;
+    function dayPos(m, d) {
+      var clampedM = Math.max(MIN_M, Math.min(MAX_M, m));
+      var clampedD = Math.max(1, Math.min(31, d));
+      return (((clampedM - MIN_M) * 30.4 + (clampedD - 1)) / TOTAL_DAYS) * 100;
+    }
+
+    var dated = [], ongoing = [], unknown = [];
+    filtered.forEach(function (it) {
+      var r = parsePeriodRange(it.co.notice_period);
+      if (r.kind === 'range') {
+        var left = dayPos(r.m1, r.d1);
+        var right = dayPos(r.m2, r.d2);
+        var width = Math.max(1.6, right - left + 1.1);
+        if (left + width > 100) width = 100 - left;
+        dated.push({ it: it, r: r, left: left, width: width, sortKey: r.m1 * 100 + r.d1 });
+      } else if (r.kind === 'ongoing') {
+        ongoing.push({ it: it, r: r });
+      } else {
+        unknown.push(it);
+      }
+    });
+    dated.sort(function (a, b) {
+      if (a.sortKey !== b.sortKey) return a.sortKey - b.sortKey;
+      return cmpName(a.it, b.it);
+    });
+
+    var mainCnt = all.filter(function (it) { return it.srcTab === 'main'; }).length;
+    var atCnt = all.filter(function (it) { return it.srcTab === 'atelier'; }).length;
+    var opCnt = all.filter(function (it) { return !it.unknown && it.open; }).length;
+
+    var pills = '<div class="tl-toolbar">' +
+      '<div class="tl-filters">' +
+        '<button type="button" class="tl-pill' + (tlFilter === 'all' ? ' is-active' : '') + '" data-tl="all">전체 <span>' + all.length + '</span></button>' +
+        '<button type="button" class="tl-pill' + (tlFilter === 'main' ? ' is-active' : '') + '" data-tl="main">설계사무소 <span>' + mainCnt + '</span></button>' +
+        '<button type="button" class="tl-pill' + (tlFilter === 'atelier' ? ' is-active' : '') + '" data-tl="atelier">아뜰리에 <span>' + atCnt + '</span></button>' +
+        '<button type="button" class="tl-pill' + (tlFilter === 'open' ? ' is-active' : '') + '" data-tl="open">채용중·상시 <span>' + opCnt + '</span></button>' +
+      '</div>' +
+      '<p class="tl-hint">막대 클릭 시 상세 규격·연봉·전형 단계 열기 · 참고용(2024~2026 공고 기준)</p>' +
+    '</div>';
+
+    var monthsHtml = '';
+    for (var m = MIN_M; m <= MAX_M; m++) {
+      monthsHtml += '<div class="tl-m">' + m + '월</div>';
+    }
+
+    var rowsHtml = dated.map(function (d) {
+      var co = d.it.co;
+      var ex = getExtra(co.id);
+      var lbl = (d.r.m1) + '/' + (d.r.d1) + (d.r.m1 !== d.r.m2 || d.r.d1 !== d.r.d2 ? '~' + d.r.m2 + '/' + d.r.d2 : '');
+      var barCls = d.it.open ? 'tl-bar is-open' : 'tl-bar';
+      var subMeta = (ex.y1 ? ('초봉 ' + ex.y1 + '만') : (co.scale || ''));
+      return '<div class="tl-row" role="button" tabindex="0" data-tl-id="' + esc(co.id) + '" data-tl-tab="' + esc(d.it.srcTab) + '">' +
+        '<div class="tl-name">' +
+          '<span class="tl-firm">' + esc(co.short_name || co.name) + '</span>' +
+          '<span class="tl-meta">' + esc(subMeta) + '</span>' +
+        '</div>' +
+        '<div class="tl-track">' +
+          '<div class="' + barCls + '" style="left:' + d.left.toFixed(2) + '%;width:' + d.width.toFixed(2) + '%" title="' + esc(co.notice_period) + '">' +
+            '<span class="tl-bar-lbl">' + esc(lbl) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     }).join('');
+
+    var ongoingHtml = ongoing.length ? (
+      '<div class="tl-section"><h3 class="tl-sec-title">상시 채용 · 충원 시까지 <span>' + ongoing.length + '</span></h3><div class="tl-chip-grid">' +
+      ongoing.map(function (o) {
+        var co = o.it.co;
+        return '<button type="button" class="tl-chip" data-tl-id="' + esc(co.id) + '" data-tl-tab="' + esc(o.it.srcTab) + '">' +
+          '<strong>' + esc(co.short_name || co.name) + '</strong><span>' + esc(co.scale) + ' · ' + esc(openLabel(co) || '상시') + '</span></button>';
+      }).join('') + '</div></div>'
+    ) : '';
+
+    var unknownHtml = unknown.length ? (
+      '<div class="tl-section"><h3 class="tl-sec-title">공고 일정 미확인 <span>' + unknown.length + '</span></h3><div class="tl-chip-grid">' +
+      unknown.map(function (it) {
+        var co = it.co;
+        return '<button type="button" class="tl-chip is-muted" data-tl-id="' + esc(co.id) + '" data-tl-tab="' + esc(it.srcTab) + '">' +
+          '<strong>' + esc(co.short_name || co.name) + '</strong><span>' + esc(co.scale) + ' · 미확인</span></button>';
+      }).join('') + '</div></div>'
+    ) : '';
+
+    host.innerHTML = pills +
+      '<div class="tl-scroll"><div class="tl-table">' +
+        '<div class="tl-head"><div class="tl-name tl-head-name">사무소 (시작일 순)</div><div class="tl-months">' + monthsHtml + '</div></div>' +
+        '<div class="tl-body">' + (rowsHtml || '<p class="tl-empty">표시할 일정이 없습니다.</p>') + '</div>' +
+      '</div></div>' +
+      ongoingHtml + unknownHtml;
   }
 
   function renderHero() {
+    if (state.tab === 'timeline') {
+      $('#heroSub').textContent = '설계사무소 24곳 + 아뜰리에 34곳의 원서 접수 기간을 2월~12월 가로 타임라인으로 한눈에 비교합니다.';
+      return;
+    }
     if (state.tab === 'main') {
       var big = state.items.filter(function (it) { return it.co.scale === '대형'; }).length;
       var mid = state.items.filter(function (it) { return it.co.scale === '중견'; }).length;
@@ -701,6 +881,22 @@
   }
 
   function loadDataset() {
+    var statsEl = $('#stats');
+    var layoutEl = document.querySelector('.layout');
+    var tlEl = $('#timelineView');
+    if (state.tab === 'timeline') {
+      if (statsEl) statsEl.hidden = true;
+      if (layoutEl) layoutEl.hidden = true;
+      if (tlEl) tlEl.hidden = false;
+      renderTabbar();
+      renderHero();
+      renderTimeline();
+      renderFooter();
+      return;
+    }
+    if (statsEl) statsEl.hidden = false;
+    if (layoutEl) layoutEl.hidden = false;
+    if (tlEl) tlEl.hidden = true;
     var def = TAB_DATASETS[state.tab];
     var data = def.data();
     state.tabDef = def;
@@ -969,9 +1165,30 @@
           (co.notice_year ? '<span class="m-period-sub">' + esc(co.notice_year) + '</span>' : '') + '</div>') +
       '</header>';
 
+    var ex = getExtra(co.id);
+    var exSrc = (window.ARCH_EXTRA_DATA && window.ARCH_EXTRA_DATA.source) || {};
+    var compHtml = '';
+    if (ex.y1 || ex.employees || ex.hire) {
+      compHtml = '<div class="comp-strip-wrap">' +
+        '<div class="comp-strip-head">' +
+          '<span class="comp-strip-title">연봉 · 규모 · 채용 인원</span>' +
+          (exSrc.url ? '<a class="comp-src-link" href="' + esc(exSrc.url) + '" target="_blank" rel="noopener noreferrer">ArchivLab 연봉 DB ↗</a>' : '') +
+        '</div>' +
+        '<div class="comp-strip">' +
+          '<div class="comp-cell"><span class="comp-k">1년차 (세전)</span><span class="comp-v">' + esc(ex.y1 ? ex.y1 + '만' : '미공개') + '</span></div>' +
+          '<div class="comp-cell"><span class="comp-k">5년차</span><span class="comp-v">' + esc(ex.y5 ? ex.y5 + '만' : '미공개') + '</span></div>' +
+          '<div class="comp-cell"><span class="comp-k">10년차</span><span class="comp-v">' + esc(ex.y10 ? ex.y10 + '만' : '미공개') + '</span></div>' +
+          '<div class="comp-cell"><span class="comp-k">재직 인원</span><span class="comp-v">' + esc(ex.employees ? ex.employees.toLocaleString('ko-KR') + '명' : '미확인') + '</span></div>' +
+          '<div class="comp-cell"><span class="comp-k">채용 인원</span><span class="comp-v">' + esc(ex.hire || '미공개') + '</span></div>' +
+        '</div>' +
+        '<p class="comp-note">' + esc(ex.note ? ex.note + ' · ' : '') + '현직자 제보 기반 참고값이며 실제 수령액과 다를 수 있습니다.</p>' +
+      '</div>';
+    }
+
     return head +
       '<div class="m-actions">' + actions + '</div>' +
       stageFlowHtml +
+      compHtml +
       '<p class="m-status">' + esc(co.notice_status || '') + '</p>' +
       '<div class="m-body">' + sections +
         '<div class="m-foot"><button type="button" class="btn-outline" data-close>닫기</button></div>' +
@@ -981,6 +1198,9 @@
   function openModal(id) {
     var item = null;
     state.items.forEach(function (it) { if (it.co.id === id) item = it; });
+    if (!item && state.tab === 'timeline') {
+      allTimelineItems().forEach(function (it) { if (it.co.id === id) item = it; });
+    }
     if (!item) return;
     state.modalId = id;
     state.lastFocus = document.activeElement;
@@ -1110,6 +1330,22 @@
     if (id === state.tab) return;
     switchTab(id);
   });
+
+  var tlHostEl = document.getElementById('timelineView');
+  if (tlHostEl) {
+    tlHostEl.addEventListener('click', function (e) {
+      var fp = e.target.closest ? e.target.closest('[data-tl]') : null;
+      if (fp) {
+        tlFilter = fp.getAttribute('data-tl');
+        renderTimeline();
+        return;
+      }
+      var row = e.target.closest ? e.target.closest('[data-tl-id]') : null;
+      if (row) {
+        openModal(row.getAttribute('data-tl-id'));
+      }
+    });
+  }
 
   $('#grid').addEventListener('click', function (e) {
     var fav = e.target.closest ? e.target.closest('[data-fav]') : null;
